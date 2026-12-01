@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>OST · Bulb 3D Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #f5f4f0; --paper: #ffffff; --sunk: #f2f0eb;
+    --ink: #121212; --ink-2: #52514d; --ink-3: #8c8982;
+    --line: #eae8e2; --line-2: #d8d5cd;
+    --accent: #ffd21f; --miss: #c8371d;
+    --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Noto Sans Display", "Noto Sans", system-ui, sans-serif;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--page); color: var(--ink);
+    font-family: var(--font); font-size: 15px; line-height: 1.48;
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+
+  .shell { display: flex; flex-direction: column; height: 100dvh; padding: 0 14px 14px; }
+
+  /* Top Bar */
+  .topbar {
+    height: 62px; flex: 0 0 62px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 6px;
+  }
+  .top-left { display: flex; align-items: center; gap: 11px; }
+  .home-mark {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ink); display: grid; place-items: center; flex: 0 0 auto;
+  }
+  .prod-name { font-family: var(--display); font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; line-height: 1.15; }
+  .prod-sub { font-size: 12.5px; color: var(--ink-3); line-height: 1.2; }
+
+  .stepper { display: flex; align-items: center; gap: 20px; }
+  .st-btn {
+    border: 0; background: transparent; padding: 6px 0;
+    font-size: 13.5px; font-weight: 600; color: var(--ink-3); position: relative;
+  }
+  .st-btn:hover, .st-btn.active { color: var(--ink); }
+  .st-btn .muted-count { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+  .st-underline {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--line-2); border-radius: 99px; overflow: hidden; opacity: 0;
+  }
+  .st-btn.active .st-underline { opacity: 1; }
+  .st-underline i { display: block; height: 100%; background: var(--ink); width: 100%; transition: width 0.3s var(--ease); }
+
+  .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .tb-ico { width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
+  .tb-ico:hover { background: rgba(18,18,18,0.06); }
+  .tb-pill {
+    height: 34px; padding: 0 13px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--paper);
+    font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tb-pill:hover { border-color: var(--ink); }
+
+  /* Split Workspace */
+  .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 12px; }
+  .stage-card { position: relative; background: var(--paper); border-radius: 24px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+  #stage-canvas { position: absolute; inset: 0; cursor: grab; }
+  #stage-canvas:active { cursor: grabbing; }
+  #stage-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; transition: opacity 0.25s var(--ease); }
+
+  .stage-corner { position: absolute; top: 22px; left: 28px; z-index: 7; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .big-num { font-family: var(--display); font-weight: 800; font-size: 68px; line-height: 0.88; letter-spacing: -0.055em; }
+  .big-num.is-parts { font-size: 40px; }
+  .hw-box { width: 58px; padding: 8px 6px 7px; border-radius: 13px; background: var(--paper); border: 1.5px solid var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .hw-box.hidden { display: none; }
+  .hw-qty { font-family: var(--display); font-weight: 800; font-size: 13.5px; line-height: 1; }
+
+  .stage-controls { position: absolute; left: 20px; bottom: 18px; z-index: 8; display: flex; align-items: center; gap: 7px; }
+  .sc-btn { height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--paper); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .sc-btn.sq { width: 34px; padding: 0; }
+  .sc-btn:hover { border-color: var(--ink); }
+  .sc-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .check-flash { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 12; opacity: 0; transform: scale(0.75); transition: opacity 0.2s var(--ease), transform 0.26s var(--ease); }
+  .check-flash.show { opacity: 1; transform: scale(1); }
+  .check-circle { width: 78px; height: 78px; border-radius: 50%; background: rgba(255, 210, 31, 0.94); display: grid; place-items: center; }
+
+  /* Full-screen Bygga-style falling bulbs & hardware celebration shower */
+  .celebrate-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden;
+  }
+  .fall-item {
+    position: absolute; top: -48px; will-change: transform, opacity;
+    animation: bulbFall var(--dur, 2.4s) cubic-bezier(.22, .6, .4, 1) var(--delay, 0s) forwards;
+  }
+  @keyframes bulbFall {
+    0%   { transform: translate3d(0, 0, 0) rotate(var(--r0, 0deg)); opacity: 0; }
+    8%   { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate3d(var(--dx, 24px), calc(100dvh + 90px), 0) rotate(var(--r1, 320deg)); opacity: 0; }
+  }
+
+  /* Exact Bygga Hover Part Pill Tooltip (A Top and bottom) */
+  .hover-tip {
+    position: absolute; z-index: 14; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px 5px 6px; border-radius: 999px;
+    background: var(--ink); color: #ffffff;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(18,18,18,0.22);
+    transform: translate(12px, -50%);
+    opacity: 0; transition: opacity 0.14s var(--ease);
+  }
+  .hover-tip.show { opacity: 1; }
+  .hover-tip-letter {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #ffffff; color: var(--ink);
+    font-family: var(--display); font-weight: 800; font-size: 11.5px;
+    display: grid; place-items: center;
+  }
+
+  /* Sidebar */
+  .sidebar { background: var(--paper); border-radius: 24px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .side-scroll { flex: 1; overflow-y: auto; padding: 26px 26px 20px; display: flex; flex-direction: column; gap: 20px; }
+
+  .intro-block { display: none; flex-direction: column; gap: 18px; }
+  .intro-block.show { display: flex; }
+  .intro-cat { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+  .intro-h1 { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 0.96; letter-spacing: -0.04em; margin-top: -12px; }
+  .intro-sub { font-size: 15px; color: var(--ink-2); margin-top: -10px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .stat-cell { padding: 12px 13px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .stat-cell:first-child { border-left: 0; }
+  .stat-k { font-size: 11.5px; color: var(--ink-3); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+  .stat-v { font-family: var(--display); font-weight: 800; font-size: 15.5px; }
+  .stat-dots { display: inline-flex; gap: 3px; }
+  .stat-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
+  .stat-dots i.on { background: var(--ink); }
+
+  .intro-ctas { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+  .cta-buy {
+    width: 100%; height: 48px; padding: 0 18px; border-radius: 14px;
+    border: 1.5px solid var(--ink); background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 800; font-size: 14.5px; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: transform 0.14s var(--ease), filter 0.14s;
+  }
+  .cta-buy:hover { filter: brightness(0.96); transform: translateY(-1px); }
+  .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cta-sec {
+    min-height: 44px; padding: 10px 13px; border-radius: 14px;
+    border: 1px solid var(--line-2); background: var(--sunk); color: var(--ink);
+    font-size: 13px; font-weight: 700; line-height: 1.25;
+    display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    transition: border-color 0.15s, background 0.15s, transform 0.14s var(--ease);
+  }
+  .cta-sec:hover { border-color: var(--ink); background: var(--paper); transform: translateY(-1px); }
+  .intro-note { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+
+  .step-block { display: flex; flex-direction: column; gap: 20px; }
+  .step-block.hidden { display: none; }
+  .side-eyebrow { display: flex; align-items: center; justify-content: space-between; }
+  .step-of { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+  .time-pill { font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--sunk); padding: 4px 10px; border-radius: 999px; }
+  .side-head-block { display: flex; flex-direction: column; gap: 8px; margin-top: -8px; }
+  .side-title { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.03em; }
+  .side-desc { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+
+  .test-box { display: none; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--sunk); }
+  .test-box.show { display: flex; }
+  .circuit-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+  .circuit-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line-2); font-size: 11.5px; }
+  .circuit-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+  .circuit-pill.closed { background: #fdecea; color: var(--miss); border-color: #f4beb6; }
+  .circuit-pill.closed i { background: var(--miss); }
+  .press-btn { width: 100%; height: 44px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 700; font-size: 14.5px; }
+  .press-btn:hover { background: #262626; }
+  .press-btn.pressed { background: var(--miss); transform: scale(0.985); }
+
+  .sec-lbl { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 8px; }
+  .need-table { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .need-row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-top: 1px solid var(--line); background: var(--paper); }
+  .need-row:first-child { border-top: 0; }
+  .need-ico { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; }
+  .need-info { flex: 1; min-width: 0; }
+  .need-name { font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+  .need-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .need-qty { font-family: var(--display); font-weight: 800; font-size: 14.5px; }
+
+  .upnext-wrap.hidden { display: none; }
+  .upnext { background: var(--sunk); border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  .upnext:hover { background: #eae7df; }
+  .upnext-left { display: flex; align-items: center; gap: 12px; }
+  .upnext-num { font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 1; }
+  .upnext-title { font-size: 14px; font-weight: 600; }
+
+  .side-foot { padding: 14px 20px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+  .back-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--sunk); display: grid; place-items: center; flex: 0 0 auto; }
+  .back-btn:hover:not(:disabled) { background: #e5e2da; }
+  .back-btn:disabled { opacity: 0.35; cursor: default; }
+  .next-btn { flex: 1; height: 48px; padding: 0 18px 0 12px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: space-between; transition: background 0.15s, filter 0.15s; }
+  .next-btn:hover { background: #262626; }
+  .next-btn.buy-cta { background: var(--accent); color: var(--ink); border: 1.5px solid var(--ink); font-weight: 800; }
+  .next-btn.buy-cta:hover { background: var(--accent); filter: brightness(0.95); }
+  .next-btn .ck { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; }
+
+  /* Modals */
+  .backdrop { position: fixed; inset: 0; background: rgba(18,18,18,0.4); backdrop-filter: blur(5px); z-index: 40; display: none; place-items: center; padding: 20px; }
+  .backdrop.open { display: grid; }
+  .modal { width: min(600px, 100%); max-height: 85vh; overflow-y: auto; background: var(--paper); border-radius: 24px; padding: 24px 26px; box-shadow: 0 24px 60px #12121233; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-head h3 { font-family: var(--display); font-weight: 800; font-size: 21px; }
+  .close-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--paper); font-size: 18px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sg-card { border: 1.5px solid var(--line); border-radius: 15px; padding: 13px; text-align: left; background: var(--paper); display: flex; flex-direction: column; gap: 6px; }
+  .sg-card:hover { border-color: var(--ink); }
+  .sg-card.current { background: var(--sunk); border-color: var(--ink); border-width: 2px; }
+  .sg-top { display: flex; align-items: center; justify-content: space-between; }
+  .sg-n { font-family: var(--display); font-weight: 800; font-size: 19px; }
+  .sg-done { width: 19px; height: 19px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; display: grid; place-items: center; }
+  .sg-title { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+
+  @media (max-width: 960px) {
+    html, body { height: 100%; overflow: hidden; background: var(--paper); }
+    .shell { height: 100dvh; padding: 0; }
+    .topbar {
+      height: 50px; flex: 0 0 50px;
+      grid-template-columns: auto 1fr auto; gap: 10px; padding: 0 12px;
+      background: var(--page); border-bottom: 1px solid var(--line);
+    }
+    .top-left > div { display: none; }
+    .stepper { justify-content: flex-start; gap: 14px; }
+    .st-btn { font-size: 13px; padding: 5px 0; }
+    .top-right { gap: 4px; }
+    .tb-pill { display: none; }
+
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(230px, 43dvh) minmax(0, 1fr);
+      gap: 0;
+    }
+    .stage-card { border-radius: 0; box-shadow: none; }
+    #stage-canvas { touch-action: none; }
+    .stage-corner { top: 12px; left: 14px; gap: 8px; }
+    .big-num { font-size: 42px; }
+    .big-num.is-parts { font-size: 28px; }
+    .hw-box { width: 46px; padding: 5px 4px; border-radius: 10px; gap: 2px; }
+    .hw-box svg { width: 18px; height: 18px; }
+    .hw-qty { font-size: 11.5px; }
+    .stage-controls { left: 12px; bottom: 10px; gap: 6px; }
+    .sc-btn { height: 30px; padding: 0 11px; font-size: 12px; }
+    .sc-btn.sq { width: 30px; }
+
+    .sidebar { border-radius: 0; box-shadow: none; border-top: 1px solid var(--line-2); }
+    .side-scroll { padding: 16px 16px 14px; gap: 14px; -webkit-overflow-scrolling: touch; }
+    .intro-h1 { font-size: 32px; }
+    .side-title { font-size: 21px; }
+    .side-desc { font-size: 13.5px; }
+    .need-row { padding: 10px 12px; gap: 10px; }
+    .need-name { font-size: 13.5px; }
+    .upnext { padding: 12px 14px; border-radius: 14px; }
+    .side-foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); gap: 10px; background: var(--paper); }
+    .back-btn { width: 54px; height: 54px; }
+    .back-btn svg { width: 20px; height: 20px; }
+    .next-btn { height: 54px; padding: 0 20px 0 14px; font-size: 16px; }
+    .next-btn .ck { width: 30px; height: 30px; }
+  }
+  @media (max-width: 520px) {
+    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cta-row { grid-template-columns: 1fr; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="celebrate-layer" id="celebrate-layer" aria-hidden="true"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="top-left">
+      <a href="index.html" class="home-mark" title="Back to Bulb">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z" fill="#ffd21f"/>
+        </svg>
+      </a>
+      <div>
+        <div class="prod-name" id="prod-name">LOADING...</div>
+        <div class="prod-sub" id="prod-sub"></div>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Progress">
+      <button class="st-btn" id="nav-parts">Parts<span class="st-underline"><i></i></span></button>
+      <button class="st-btn active" id="nav-build">Build<span class="muted-count" id="nav-count"></span><span class="st-underline"><i id="nav-bar"></i></span></button>
+      <button class="st-btn" id="nav-test">Test<span class="st-underline"><i></i></span></button>
+    </nav>
+
+    <div class="top-right">
+      <button class="tb-ico" id="btn-grid" title="All steps">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="tb-ico" id="btn-sound" title="Toggle sound">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </button>
+      <a href="#" class="tb-pill" id="top-comic">Comic ↗</a>
+      <button class="tb-pill" id="btn-buy">Buy Kit</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-card" aria-label="3D assembly drawing">
+      <div id="stage-canvas"></div>
+      <svg id="stage-svg" aria-hidden="true">
+        <line id="loupe-line" x1="0" y1="0" x2="0" y2="0" stroke="#121212" stroke-width="1.35" />
+        <circle id="loupe-anchor" cx="0" cy="0" r="4.5" fill="#ffffff" stroke="#121212" stroke-width="1.6" />
+        <g id="loupe-group">
+          <circle cx="0" cy="0" r="96" fill="#f3efe2" stroke="#121212" stroke-width="1.5" />
+          <g id="loupe-art"></g>
+        </g>
+      </svg>
+
+      <div class="hover-tip" id="hover-tip" aria-hidden="true">
+        <span class="hover-tip-letter" id="hover-letter">A</span>
+        <span id="hover-name">Part</span>
+      </div>
+
+      <div class="stage-corner">
+        <div class="big-num" id="big-num">1</div>
+        <div class="hw-box" id="hw-box">
+          <div id="hw-ico"></div>
+          <div class="hw-qty" id="hw-qty"></div>
+        </div>
+      </div>
+
+      <div class="check-flash" id="check-flash" aria-hidden="true">
+        <div class="check-circle">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+
+      <div class="stage-controls" id="stage-controls">
+        <button class="sc-btn sq" id="btn-replay" title="Replay animation (R)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="sc-btn" id="btn-xray">X-Ray</button>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="side-scroll">
+        <div class="intro-block" id="intro-block">
+          <div class="intro-cat" id="intro-cat"></div>
+          <h1 class="intro-h1" id="intro-h1"></h1>
+          <div class="intro-sub" id="intro-sub"></div>
+
+          <div class="stats-grid">
+            <div class="stat-cell"><div class="stat-k">⏱ Time</div><div class="stat-v" id="stat-time"></div></div>
+            <div class="stat-cell"><div class="stat-k">👤 Age</div><div class="stat-v" id="stat-age"></div></div>
+            <div class="stat-cell"><div class="stat-k"><span class="stat-dots" id="stat-dots"></span> Level</div><div class="stat-v" id="stat-level"></div></div>
+          </div>
+
+          <div class="intro-ctas">
+            <button type="button" class="cta-buy" id="intro-buy-link">Buy tested kit</button>
+            <div class="cta-row">
+              <a href="#" class="cta-sec" id="intro-comic">Read Comic ↗</a>
+              <a href="#" target="_blank" rel="noopener" class="cta-sec" id="intro-yt">Watch Video ↗</a>
+            </div>
+          </div>
+          <p class="intro-note">100% open-source, client-side blueprint by OST. Build with your own parts or order our QC-tested box.</p>
+        </div>
+
+        <div class="step-block" id="step-block">
+          <div class="side-eyebrow">
+            <span class="step-of" id="step-of"></span>
+            <span class="time-pill" id="time-pill"></span>
+          </div>
+          <div class="side-head-block">
+            <h1 class="side-title" id="side-title"></h1>
+            <p class="side-desc" id="side-desc"></p>
+          </div>
+          <div class="test-box" id="test-box">
+            <div class="circuit-row">
+              <span>Live Circuit</span>
+              <span class="circuit-pill" id="circuit-pill"><i></i><span id="circuit-txt">OPEN</span></span>
+            </div>
+            <button class="press-btn" id="btn-press">Hold to test</button>
+          </div>
+          <div>
+            <div class="sec-lbl">You need</div>
+            <div class="need-table" id="need-table"></div>
+          </div>
+          <div class="upnext-wrap" id="upnext-wrap">
+            <div class="sec-lbl">Up next</div>
+            <div class="upnext" id="upnext" role="button" tabindex="0">
+              <div class="upnext-left">
+                <span class="upnext-num" id="upnext-num"></span>
+                <span class="upnext-title" id="upnext-title"></span>
+              </div>
+              <span style="color:var(--ink-2)">→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-foot">
+        <button class="back-btn" id="btn-back" aria-label="Previous step">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <button class="next-btn" id="btn-next">
+          <span class="ck" id="next-ck" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span id="next-lbl">Start building</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="backdrop" id="modal-steps">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3>All steps</h3><button class="close-x" data-close="modal-steps">×</button></div>
+    <div class="steps-grid" id="steps-grid"></div>
+  </div>
+</div>
+
+<div class="backdrop" id="modal-buy">
+  <div class="modal" role="dialog" aria-modal="true" style="width:min(440px,100%);padding:0;border-radius:0;border:2px solid var(--ink);overflow:hidden;box-shadow:0 20px 50px #12121238">
+    <div class="modal-head" style="margin:0;padding:14px 18px;border-bottom:1.5px solid var(--ink);background:var(--paper)">
+      <h3 id="buy-title" style="font-size:18px;letter-spacing:-0.02em">Pre-Tested Kit</h3>
+      <button class="close-x" data-close="modal-buy" style="border-radius:0;border:1.5px solid var(--ink);width:30px;height:30px;font-size:18px;line-height:1">×</button>
+    </div>
+    <div id="buy-pack-wrap" style="display:none;background:#e3e0d9">
+      <img id="buy-pack-img" src="" alt="Bulb kit packaging" style="width:100%;height:auto;max-height:74vh;display:block;margin:0 auto;object-fit:contain" />
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { mountViewer } from './engine/viewer.js?v=10';
+
+const params = new URLSearchParams(window.location.search);
+const slug = params.get('project') || 'burglar-alarm';
+const mod = await import(`./projects/${slug}.js?v=${Date.now()}`);
+mountViewer(mod.default);
+</script>
+</body>
+</html>

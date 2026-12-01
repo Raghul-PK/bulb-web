@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>OST · Bulb — Build real gadgets, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #f5f4f0;
+    --paper: #ffffff;
+    --sunk: #f2f0eb;
+    --ink: #121212;
+    --ink-2: #4a4945;
+    --ink-3: #8a877f;
+    --line: #e8e6e0;
+    --line-2: #d9d6ce;
+    --accent: #ffd21f;
+    --accent-soft: #fff4c7;
+    --accent-ink: #3a2f00;
+    --blue: #0a5bd3;
+    --ok: #157f45;
+    --miss: #c8371d;
+    --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Noto Sans Display", "Noto Sans", system-ui, sans-serif;
+    --r-xl: 28px;
+    --r-lg: 20px;
+    --r: 14px;
+    --r-sm: 10px;
+    --shadow-1: 0 0 0 1px var(--line), 0 1px 2px #12121208;
+    --shadow-2: 0 0 0 1px #1212120f, 0 1px 2px #12121208, 0 12px 28px -18px #1212121f;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: var(--accent); color: var(--ink); }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+
+  .site {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 28px 56px;
+  }
+
+  /* ================= 1. STICKY NAVBAR ================= */
+  .site-head {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 60px;
+    margin: 0 -28px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  }
+
+  .head-left {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .nav-links a {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    position: relative;
+    padding: 4px 0;
+    transition: color 0.18s var(--ease);
+  }
+
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 2px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s var(--ease);
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* Split Open-Source Pill (Bygga GitHub star style) */
+  .gh {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line-2);
+    overflow: hidden;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: box-shadow 0.2s var(--ease);
+  }
+  .gh:hover { box-shadow: 0 0 0 1px var(--ink); }
+  .gh-l {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px 0 13px;
+    height: 100%;
+  }
+  .gh-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 13px 0 11px;
+    height: 100%;
+    background: var(--sunk);
+    border-left: 1px solid var(--line-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .gh-star {
+    transition: transform 0.35s var(--spring);
+  }
+  .gh:hover .gh-star { transform: rotate(72deg); }
+
+  /* ================= 2. HERO ================= */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    gap: 48px;
+    align-items: center;
+    min-height: min(740px, calc(100dvh - 60px));
+    padding: 12px 0 56px;
+  }
+
+  .tg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 13px 0 6px;
+    border-radius: 999px;
+    background: #ffffff99;
+    box-shadow: 0 0 0 1px var(--line-2);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 22px;
+    transition: background 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .tg-pill:hover { background: var(--paper); color: var(--ink); }
+  .tg-badge {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: var(--ink);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 800;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(46px, 4.9vw, 74px);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+
+  .hero .lead {
+    font-size: 17.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 28em;
+    margin: 20px 0 28px;
+  }
+
+  /* Search Box */
+  .search-wrap {
+    position: relative;
+    max-width: 540px;
+  }
+  .search-box {
+    height: 64px;
+    background: var(--paper);
+    border-radius: 999px;
+    box-shadow: var(--shadow-2);
+    display: flex;
+    align-items: center;
+    padding: 0 7px 0 22px;
+    gap: 12px;
+    transition: box-shadow 0.18s var(--ease);
+  }
+  .search-box:focus-within {
+    box-shadow: 0 0 0 2px var(--ink), 0 14px 32px -18px #1212122b;
+  }
+  .search-box svg.s-ico { color: var(--ink-3); flex: 0 0 auto; }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .search-box input::placeholder { color: var(--ink-3); }
+  .go-btn {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    transition: transform 0.18s var(--spring), background 0.15s;
+  }
+  .go-btn:hover { transform: scale(1.04); background: #262626; }
+
+  /* Search Autocomplete Dropdown */
+  .suggest {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0; right: 0;
+    background: var(--paper);
+    border-radius: 22px;
+    box-shadow: var(--shadow-2);
+    padding: 8px;
+    z-index: 25;
+    display: none;
+  }
+  .suggest.open { display: block; }
+  .sug-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    transition: background 0.14s;
+  }
+  .sug-row:hover, .sug-row.active { background: var(--sunk); }
+  .sug-thumb {
+    width: 58px; height: 44px;
+    border-radius: 10px;
+    background: var(--page);
+    display: grid; place-items: center;
+    flex: 0 0 auto;
+  }
+  .sug-info { flex: 1; min-width: 0; }
+  .sug-info b { display: block; font-family: var(--display); font-size: 15px; font-weight: 800; }
+  .sug-info span { display: block; font-size: 13px; color: var(--ink-2); }
+  .sug-time { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+
+  /* Quick-try chips */
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .quick-label {
+    font-size: 13.5px;
+    color: var(--ink-3);
+    margin-right: 4px;
+  }
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    transition: box-shadow 0.16s, background 0.16s, transform 0.16s var(--ease);
+  }
+  .q-chip:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transform: translateY(-1px);
+  }
+
+  /* Hero Right: 3D Showcase Card */
+  .hero-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero-sheet {
+    position: relative;
+    background: var(--paper);
+    border-radius: 32px;
+    box-shadow: var(--shadow-2);
+    aspect-ratio: 1 / 0.94;
+    max-height: 620px;
+    width: 100%;
+    overflow: hidden;
+  }
+  #hero-canvas-wrap {
+    position: absolute;
+    inset: 0 0 76px 0;
+    cursor: grab;
+  }
+  #hero-canvas-wrap:active { cursor: grabbing; }
+
+  .hero-badge-top {
+    position: absolute;
+    top: 18px; left: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--sunk);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .hero-badge-top .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+  }
+
+  .hero-cap {
+    position: absolute;
+    left: 24px; right: 20px; bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    z-index: 3;
+  }
+  .hero-cap-title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .hero-cap-sub {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+  .pill-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 0.18s var(--ease), background 0.15s;
+  }
+  .pill-cta:hover { background: #262626; transform: translateY(-1px); }
+
+  .hero-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hero-tab {
+    border: 0;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-3);
+    transition: color 0.16s, background 0.16s, box-shadow 0.16s;
+  }
+  .hero-tab:hover { color: var(--ink); }
+  .hero-tab.active {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line-2);
+  }
+
+  /* ================= 3. HOW IT WORKS (COMPACT STRIP) ================= */
+  .section-h2 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(26px, 2.6vw, 36px);
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .how { padding: 36px 0 16px; }
+  .how-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .how-steps {
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .how-step {
+    padding: 18px 24px;
+    border-left: 1px solid var(--line-2);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .how-step:first-child { border-left: 0; padding-left: 4px; }
+  .how-step:last-child { padding-right: 4px; }
+  .how-n {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--accent);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    margin-top: 2px;
+  }
+  .how-step h3 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 16.5px;
+    letter-spacing: -0.02em;
+    margin-bottom: 3px;
+  }
+  .how-step p {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  /* ================= 4. POPULAR BUILDS ================= */
+  .popular { padding: 36px 0 32px; }
+  .pop-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .pop-all {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: color 0.16s;
+  }
+  .pop-all:hover { color: var(--ink); }
+
+  .cat-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 2px 16px;
+    scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    border: 0;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    transition: color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .cat-tab:hover { color: var(--ink); }
+  .cat-tab.active {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line-2);
+  }
+
+  .pgrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .pcard {
+    background: var(--paper);
+    border-radius: 24px;
+    box-shadow: var(--shadow-1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  }
+  .pcard:hover {
+    box-shadow: 0 0 0 1px var(--line-2), 0 10px 22px -18px #12121229;
+  }
+  .pcard-art {
+    padding: 12px 12px 0;
+  }
+  .pcard-thumb {
+    aspect-ratio: 420 / 285;
+    border-radius: 16px;
+    background: #faf9f5;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .pcard-thumb svg {
+    width: 86%;
+    height: 86%;
+    transition: transform 0.6s var(--ease);
+  }
+  .pcard:hover .pcard-thumb svg { transform: scale(1.04); }
+
+  .pcard-status {
+    position: absolute;
+    top: 10px; left: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .pcard-status.live { background: var(--accent); box-shadow: none; }
+
+  .pcard-text {
+    padding: 14px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .pcard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pcard-top b {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .pcard-go {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--ink-3);
+    transition: background 0.18s var(--ease), color 0.18s, transform 0.2s var(--ease);
+    flex: 0 0 auto;
+  }
+  .pcard:hover .pcard-go {
+    background: var(--sunk);
+    color: var(--ink);
+    transform: translateX(2px);
+  }
+
+  .pcard-variant {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  .pcard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .mini-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--sunk);
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  .mini-link:hover { background: var(--accent); }
+  .mini-link.dark { background: var(--ink); color: #fff; }
+  .mini-link.dark:hover { background: #2c2c2c; }
+
+  .pcard-meta {
+    margin-top: auto;
+    padding-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .dots i {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--line-2);
+    display: inline-block;
+  }
+  .dots i.on { background: var(--ink); }
+
+  /* ================= 5. COMPARISON SECTION ================= */
+  .compare { padding: 88px 0 40px; }
+  .cmp-head p {
+    font-size: 17px;
+    color: var(--ink-2);
+    margin-top: 8px;
+    max-width: 40em;
+  }
+
+  .cmp-pair {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: 600fr 712fr;
+    gap: 14px;
+  }
+  .cmp-card {
+    position: relative;
+    background: var(--paper);
+    border-radius: 28px;
+    box-shadow: var(--shadow-1);
+    padding: 28px 28px 66px;
+    min-height: 320px;
+    display: grid;
+    place-items: center;
+  }
+  .cmp-card.paper {
+    background: #f1ece0;
+    box-shadow: 0 0 0 1px #e2dbcb;
+  }
+  .cmp-tag {
+    position: absolute;
+    left: 20px; bottom: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+  }
+  .cmp-card.paper .cmp-tag {
+    background: #fffdf7d9;
+    color: #5d5a53;
+    box-shadow: 0 0 0 1px #e2dbcb;
+  }
+
+  .cmp-qa {
+    margin-top: 24px;
+    border-top: 1px solid var(--line-2);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .qa-item {
+    padding: 22px 28px 8px;
+    border-left: 1px solid var(--line-2);
+  }
+  .qa-item:first-child { border-left: 0; padding-left: 4px; }
+  .qa-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 13px;
+    display: grid; place-items: center;
+    margin-bottom: 12px;
+  }
+  .qa-num.lit { background: var(--accent); color: var(--ink); }
+  .qa-q {
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+  .qa-a {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .cmp-foot {
+    margin-top: 28px;
+    background: var(--paper);
+    border-radius: 999px;
+    box-shadow: var(--shadow-1);
+    padding: 12px 12px 12px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .cmp-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .cmp-facts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cmp-foot .pill-cta { height: 48px; padding: 0 22px; font-size: 15px; }
+
+  /* ================= 6. FOOTER ================= */
+  footer { margin-top: 72px; }
+  .foot-card {
+    background: var(--paper);
+    border-radius: 32px;
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+  }
+  .foot-main {
+    padding: 44px 48px 36px;
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .foot-brand { max-width: 360px; }
+  .foot-brand .brand { font-size: 23px; margin-bottom: 10px; }
+  .foot-brand .brand-mark { width: 30px; height: 30px; }
+  .foot-brand p { font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+
+  .foot-contact {
+    margin-top: 16px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    background: var(--sunk);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .fc-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .fc-row svg { flex: 0 0 auto; margin-top: 2px; color: var(--ink); }
+  .fc-row a { font-weight: 600; color: var(--ink); }
+  .fc-row a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .fc-phone-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fc-wa-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 999px;
+    background: var(--accent); color: var(--ink);
+    font-size: 11.5px; font-weight: 700;
+  }
+  .fc-wa-badge:hover { text-decoration: none !important; filter: brightness(0.95); }
+
+  .foot-cols {
+    display: flex;
+    gap: 56px;
+    flex-wrap: wrap;
+  }
+  .foot-col h4 {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+  }
+  .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .foot-col a {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.15s;
+  }
+  .foot-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  .foot-credit {
+    padding: 24px 48px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .credit-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .credit-text {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.025em;
+  }
+  .hi-link {
+    position: relative;
+    display: inline-block;
+    padding: 0 3px;
+    background: linear-gradient(transparent 62%, var(--accent) 62%);
+    transition: background 0.18s var(--ease);
+  }
+  .hi-link:hover { background: var(--accent); }
+
+  .foot-base {
+    padding: 22px 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; min-height: auto; padding-top: 20px; }
+    .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cmp-pair { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    html, body { overflow-x: hidden; }
+    .site { padding: 0 14px calc(36px + env(safe-area-inset-bottom, 0px)); }
+    .site-head { margin: 0 -14px; padding: 0 14px; height: 52px; }
+    .brand { font-size: 18px; gap: 7px; }
+    .brand-mark { width: 24px; height: 24px; }
+    .nav-links { display: none; }
+    .gh { height: 32px; font-size: 12px; }
+    .gh-l { padding: 0 9px; gap: 5px; }
+    .gh-r { padding: 0 9px; }
+
+    /* Phone-first Hero: jump directly into Open Gadget Builds without duplicating the 3D cards */
+    .hero { padding: 12px 0 16px; gap: 0; min-height: auto; }
+    .hero-visual, .quick { display: none; }
+    .tg-pill { height: 28px; font-size: 11.5px; padding: 0 10px 0 4px; margin-bottom: 10px; max-width: 100%; }
+    .tg-pill span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tg-badge { width: 19px; height: 19px; font-size: 10.5px; flex: 0 0 auto; }
+    .hero h1 { font-size: clamp(28px, 8.2vw, 38px); line-height: 1.04; }
+    .hero .lead { font-size: 14px; margin: 8px 0 14px; line-height: 1.45; }
+
+    .search-wrap { max-width: 100%; }
+    .search-box { height: 48px; padding: 0 5px 0 14px; gap: 8px; }
+    .search-box input { font-size: 15px; }
+    .go-btn { width: 38px; height: 38px; }
+    .suggest { border-radius: 16px; }
+    .sug-row { padding: 9px 10px; gap: 10px; }
+    .sug-thumb { width: 48px; height: 36px; }
+
+    /* Open Gadget Builds: front & center on mobile */
+    .popular { padding: 8px 0 22px; }
+    .pop-head { flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .section-h2 { font-size: 22px; }
+    .cat-tabs { padding: 2px 2px 12px; gap: 6px; margin: 0 -2px; }
+    .cat-tab { padding: 7px 13px; font-size: 13px; min-height: 34px; }
+    .pgrid { grid-template-columns: 1fr; gap: 12px; }
+    .pcard { border-radius: 18px; }
+    .pcard-art { padding: 10px 10px 0; }
+    .pcard-thumb { aspect-ratio: 16 / 10; border-radius: 12px; }
+    .pcard-status { top: 8px; left: 8px; font-size: 10.5px; padding: 3px 8px; }
+    .pcard-text { padding: 12px 14px 14px; }
+    .pcard-top b { font-size: 18px; }
+    .pcard-go { width: 30px; height: 30px; }
+    .pcard-variant { font-size: 13.5px; line-height: 1.4; }
+    .pcard-actions { gap: 7px; margin-top: 12px; }
+    .mini-link { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+    .pcard-meta { padding-top: 12px; gap: 12px; font-size: 12.5px; flex-wrap: wrap; }
+
+    .how { padding: 18px 0 12px; }
+    .how-head { margin-bottom: 10px; }
+    .how-steps { grid-template-columns: 1fr; }
+    .how-step { border-left: 0; border-top: 1px solid var(--line-2); padding: 14px 2px; gap: 12px; }
+    .how-step:first-child { border-top: 0; padding-left: 2px; }
+    .how-n { width: 26px; height: 26px; font-size: 12.5px; }
+    .how-step h3 { font-size: 15px; }
+    .how-step p { font-size: 13px; }
+
+    footer { margin-top: 26px; }
+    .foot-card { border-radius: 20px; }
+    .foot-main { padding: 20px 16px; gap: 20px; }
+    .foot-brand .brand { font-size: 20px; }
+    .foot-brand p { font-size: 13.5px; }
+    .foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: 100%; }
+    .foot-col a { font-size: 13.5px; }
+    .foot-credit { padding: 16px; gap: 12px; }
+    .credit-left { gap: 12px; }
+    .credit-text { font-size: 16px; line-height: 1.3; }
+    .foot-credit .pill-cta { width: 100%; justify-content: center; height: 42px; }
+    .foot-base { padding: 14px 4px 0; font-size: 12px; gap: 6px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<div class="site">
+
+  <!-- 1. STICKY NAVBAR -->
+  <header class="site-head">
+    <div class="head-left">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z" fill="#ffd21f"/>
+          </svg>
+        </span>
+        <span>bulb</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#builds">Builds</a>
+        <a href="#how">How it works</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+
+    <a href="#builds" class="gh" title="100% Open-Source Blueprints by OST">
+      <span class="gh-l">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Open Blueprints
+      </span>
+      <span class="gh-r">
+        <svg class="gh-star" width="14" height="14" viewBox="0 0 24 24" fill="#ffd21f" stroke="#121212" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>3 live</span>
+      </span>
+    </a>
+  </header>
+
+  <!-- 2. HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Build real gadgets, step by step.</h1>
+
+      <p class="lead">
+        Build real gadgets you can actually use. Read the Bulb Comic, follow every step in 3D with your own parts, or grab our pre-tested kit.
+      </p>
+
+      <div class="search-wrap">
+        <form class="search-box" id="search-form" autocomplete="off">
+          <svg class="s-ico" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search-input" type="text" placeholder="Try Burglar Alarm" aria-label="Search gadget builds" />
+          <button type="submit" class="go-btn" aria-label="Open build">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="suggest" id="suggest"></div>
+      </div>
+
+      <div class="quick">
+        <span class="quick-label">Try</span>
+        <a class="q-chip" href="build.html?project=burglar-alarm">BURGLAR ALARM</a>
+        <a class="q-chip" href="build.html?project=water-alarm">WATER ALARM</a>
+        <a class="q-chip" href="build.html?project=smart-band">SMART BAND</a>
+        <a class="q-chip" href="comic-1.html">COMIC #1</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-sheet">
+        <div class="hero-badge-top">
+          <span class="dot"></span>
+          <span id="hero-badge-txt">Live 3D Preview · Drag to rotate</span>
+        </div>
+        <div id="hero-canvas-wrap"></div>
+        <div class="hero-cap">
+          <div>
+            <div class="hero-cap-title" id="hero-title">BURGLAR ALARM</div>
+            <div class="hero-cap-sub" id="hero-sub">Door-mat pressure switch + MDF dock, 8 steps · Ages 9–12</div>
+          </div>
+          <a href="build.html?project=burglar-alarm" class="pill-cta" id="hero-cta">Build this →</a>
+        </div>
+      </div>
+
+      <div class="hero-tabs" id="hero-tabs" role="tablist" aria-label="Featured 3D previews">
+        <button class="hero-tab active" data-idx="0" role="tab">BURGLAR ALARM</button>
+        <button class="hero-tab" data-idx="1" role="tab">WATER ALARM</button>
+        <button class="hero-tab" data-idx="2" role="tab">SMART BAND</button>
+        <button class="hero-tab" data-idx="3" role="tab">AI CAMERA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. POPULAR BUILDS GRID (FRONT & CENTER RIGHT BELOW HERO) -->
+  <section class="popular" id="builds">
+    <div class="pop-head">
+      <h2 class="section-h2">Open gadget builds</h2>
+    </div>
+
+    <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Filter builds by level">
+      <button class="cat-tab active" data-cat="all">All</button>
+      <button class="cat-tab" data-cat="starter">Starter</button>
+      <button class="cat-tab" data-cat="builder">Builder</button>
+      <button class="cat-tab" data-cat="maker">Maker</button>
+    </div>
+
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+
+  <!-- 4. HOW IT WORKS (ULTRA-COMPACT 3-STEP STRIP) -->
+  <section class="how" id="how">
+    <div class="how-head">
+      <h2 class="section-h2">How it works</h2>
+    </div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-n">1</div>
+        <div>
+          <h3>Read the comic</h3>
+          <p>Start with a real everyday problem and see how one simple circuit solves it.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">2</div>
+        <div>
+          <h3>Source parts or grab a kit</h3>
+          <p>Every part list is free—hunt parts locally or order our QC-tested box.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-n">3</div>
+        <div>
+          <h3>Follow each 3D step</h3>
+          <p>Rotate every part in 3D, check X-Ray wiring, and test your working gadget.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FOOTER -->
+  <footer id="contact">
+    <div class="foot-card">
+      <div class="foot-main">
+        <div class="foot-brand">
+          <a href="#" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z" fill="#ffd21f"/>
+              </svg>
+            </span>
+            <span>bulb</span>
+          </a>
+          <p>Real open-source gadgets kids aged 9–13 can build and actually use. Free comics, free 3D build guides, and QC-tested kits made in Tamil Nadu.</p>
+
+          <div class="foot-contact">
+            <div class="fc-row">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span><strong>Open Source Toys (OST)</strong><br>Nagercoil, Kanyakumari, Tamil Nadu 629001, India</span>
+            </div>
+            <div class="fc-row">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+              <div class="fc-phone-wrap">
+                <a href="tel:+919876543210">+91 98765 43210</a>
+                <a href="https://wa.me/919876543210?text=Hi%2C%20I'd%20like%20to%20know%20more%20about%20Bulb%20kits%20in%20Nagercoil" target="_blank" rel="noopener" class="fc-wa-badge">WhatsApp ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot-cols">
+          <div class="foot-col">
+            <h4>3D Guides</h4>
+            <ul>
+              <li><a href="build.html?project=burglar-alarm">#01 Burglar Alarm</a></li>
+              <li><a href="build.html?project=water-alarm">#02 Water Alarm</a></li>
+              <li><a href="build.html?project=smart-band">#03 Smart Band</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h4>Bulb Comics</h4>
+            <ul>
+              <li><a href="comic-1.html">Comic #1 · Burglar Alarm</a></li>
+              <li><a href="comic-2.html">Comic #2 · Water Alarm</a></li>
+              <li><a href="comic-3.html">Comic #3 · Smart Band</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot-credit">
+        <div class="credit-left">
+          <svg width="54" height="40" viewBox="0 0 54 40" fill="none" aria-hidden="true">
+            <rect x="6" y="8" width="42" height="24" rx="6" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
+            <text x="27" y="24" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">OST</text>
+          </svg>
+          <div class="credit-text">
+            An <a href="#builds" class="hi-link">Open Source Toys</a> project · Made in Nagercoil, India
+          </div>
+        </div>
+        <a href="https://wa.me/919876543210?text=Hi%2C%20I'd%20like%20to%20order%20a%20Bulb%20kit%20in%20Nagercoil" target="_blank" rel="noopener" class="pill-cta">Order on WhatsApp →</a>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>All blueprints and comics are free to read, print, and remix in classrooms.</span>
+      <span>Curiozity Box · Bulb Comics · OST</span>
+    </div>
+  </footer>
+
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+  PAL, stylePart,
+  createMdfBoard, createCopperStrip, createBareWireTrack,
+  createFoamSpacer, createDupontMate, createBattery9V,
+  createPiezoBuzzer, createMdfAlarmDock,
+  createFlexRimClamp, createWaterBucket, createMdfWaterAlarmDock,
+  createSmartBandExposed, createAiCamera
+} from './engine/parts.js?v=39';
+import { createWire } from './engine/wires.js?v=3';
+
+/* ============================================================
+   1. CATALOG DATA (LINKS DIRECTLY TO YOUR REAL LOCAL FILES)
+   ============================================================ */
+const BUILDS = [
+  {
+    id: 'burglar-alarm',
+    name: 'BURGLAR ALARM',
+    variant: 'Door-mat pressure switch · NCERT Electricity',
+    time: '20 min',
+    diff: 1,
+    age: 'Ages 9–12',
+    price: 'Kit ₹449',
+    status: '3D + Comic Live',
+    live: true,
+    cats: ['all', 'starter'],
+    guideUrl: 'build.html?project=burglar-alarm',
+    comicUrl: 'comic-1.html',
+    ytUrl: 'https://www.youtube.com/watch?v=fKOVR5PbtXI',
+    svg: `<svg viewBox="0 0 240 160" fill="none">
+      <polygon points="34,104 120,70 206,104 120,138" fill="#fff" stroke="#121212" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="78" y1="96" x2="154" y2="118" stroke="#157f45" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="98" y1="88" x2="174" y2="110" stroke="#c8371d" stroke-width="2.8" stroke-linecap="round"/>
+      <polygon points="34,62 120,28 206,62 120,96" fill="#ffd21f" fill-opacity="0.35" stroke="#121212" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="176" y="26" width="28" height="44" rx="4" fill="#fff" stroke="#121212" stroke-width="2.2"/>
+      <rect x="176" y="26" width="28" height="14" rx="3" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
+      <circle cx="52" cy="40" r="14" fill="#fff" stroke="#121212" stroke-width="2.2"/>
+      <circle cx="52" cy="40" r="5" fill="#121212"/>
+    </svg>`
+  },
+  {
+    id: 'water-alarm',
+    name: 'WATER ALARM',
+    variant: 'Bucket & tank overflow sensor · Conductivity',
+    time: '20 min',
+    diff: 1,
+    age: 'Ages 9–12',
+    price: 'Kit ₹449',
+    status: '3D + Comic Live',
+    live: true,
+    cats: ['all', 'starter'],
+    guideUrl: 'build.html?project=water-alarm',
+    comicUrl: 'comic-2.html',
+    ytUrl: 'https://www.youtube.com/watch?v=v-VT2_qfCs8',
+    svg: `<svg viewBox="0 0 240 160" fill="none">
+      <path d="M62 56h116v66c0 12-10 20-22 20H84c-12 0-22-8-22-20V56Z" fill="#fff" stroke="#121212" stroke-width="2.4"/>
+      <ellipse cx="120" cy="56" rx="58" ry="14" fill="#fff4c7" stroke="#121212" stroke-width="2.4"/>
+      <path d="M98 44c4-14 14-18 22-8 8-10 22-6 24 8" fill="#fff" stroke="#121212" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="166" y="34" width="16" height="38" rx="4" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
+      <line x1="170" y1="72" x2="170" y2="92" stroke="#121212" stroke-width="2.2"/>
+      <line x1="178" y1="72" x2="178" y2="92" stroke="#121212" stroke-width="2.2"/>
+    </svg>`
+  },
+  {
+    id: 'smart-band',
+    name: 'SMART BAND',
+    variant: 'Face-touch wrist buzz alarm · Exposed Tech',
+    time: '25 min',
+    diff: 2,
+    age: 'Ages 10–13',
+    price: 'Kit ₹699',
+    status: '3D + Comic Live',
+    live: true,
+    cats: ['all', 'builder'],
+    guideUrl: 'build.html?project=smart-band',
+    comicUrl: 'comic-3.html',
+    ytUrl: 'https://www.youtube.com/watch?v=2M0TTFZJUA0',
+    svg: `<svg viewBox="0 0 240 160" fill="none">
+      <!-- Curved wearable strap loop -->
+      <path d="M72 72C52 84 48 118 76 132C100 144 140 144 164 132C192 118 188 84 168 72" stroke="#121212" stroke-width="11" stroke-linecap="round"/>
+      <path d="M72 72C52 84 48 118 76 132C100 144 140 144 164 132C192 118 188 84 168 72" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- Rounded watch pod -->
+      <rect x="64" y="42" width="112" height="44" rx="12" fill="#f4f0e4" stroke="#121212" stroke-width="2.4"/>
+      <!-- 30 deg tilt switch + yellow ball -->
+      <g transform="rotate(-24 120 62)">
+        <rect x="96" y="54" width="48" height="16" rx="7" fill="#fff" stroke="#121212" stroke-width="2"/>
+        <circle cx="132" cy="62" r="5" fill="#ffd21f" stroke="#121212" stroke-width="1.6"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: 'ai-camera',
+    name: 'AI POWERED CAMERA',
+    variant: 'Stream to phone · Detect objects, faces & actions with custom alerts',
+    time: '45 min',
+    diff: 3,
+    age: 'Ages 11–14',
+    price: 'Kit ₹1,499',
+    status: 'Coming Soon',
+    live: false,
+    cats: ['all', 'maker'],
+    guideUrl: '#contact',
+    comicUrl: '#contact',
+    svg: `<svg viewBox="0 0 240 160" fill="none">
+      <ellipse cx="120" cy="136" rx="68" ry="8" fill="#121212" fill-opacity="0.06"/>
+      <!-- Top shutter button -->
+      <rect x="64" y="34" width="22" height="10" rx="3" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
+      <!-- Main matte-white camera body -->
+      <rect x="46" y="42" width="148" height="86" rx="16" fill="#ffffff" stroke="#121212" stroke-width="2.4"/>
+      <!-- Inner recessed faceplate -->
+      <rect x="54" y="50" width="132" height="70" rx="11" fill="#fdfaf4" stroke="#121212" stroke-width="1.6"/>
+      <!-- Smart viewfinder / flash pill -->
+      <rect x="64" y="58" width="24" height="12" rx="6" fill="#121212"/>
+      <circle cx="71" cy="64" r="2.8" fill="#ffd21f"/>
+      <!-- Status LED -->
+      <circle cx="172" cy="62" r="4" fill="#ffd21f" stroke="#121212" stroke-width="1.6"/>
+      <!-- Camera lens housing -->
+      <circle cx="124" cy="86" r="28" fill="#eceae4" stroke="#121212" stroke-width="2.4"/>
+      <circle cx="124" cy="86" r="20" fill="#2e2e2c" stroke="#121212" stroke-width="2"/>
+      <circle cx="124" cy="86" r="10" fill="#121212"/>
+      <circle cx="119" cy="81" r="3.2" fill="#ffffff" fill-opacity="0.85"/>
+      <!-- AI detection corner brackets -->
+      <path d="M98 66v-6h6M150 66v-6h-6M98 106v6h6M150 106v6h-6" stroke="#ffd21f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- AI chip badge -->
+      <rect x="62" y="96" width="26" height="15" rx="7.5" fill="#121212"/>
+      <text x="75" y="106.5" text-anchor="middle" fill="#ffd21f" font-family="Noto Sans Display" font-weight="800" font-size="9">AI</text>
+    </svg>`
+  }
+];
+
+/* ============================================================
+   2. RENDER PRODUCT GRID & CATEGORY TABS
+   ============================================================ */
+const pgrid = document.getElementById('pgrid');
+
+function renderGrid(cat = 'all') {
+  const list = BUILDS.filter(b => b.cats.includes(cat));
+  if (!list.length) {
+    pgrid.innerHTML = `<div style="grid-column:1/-1;background:var(--paper);border-radius:20px;box-shadow:var(--shadow-1);padding:28px 22px;text-align:center;color:var(--ink-2)"><b style="display:block;font-family:var(--display);font-size:18px;color:var(--ink);margin-bottom:4px">Maker kits coming soon</b><span style="font-size:14px">More advanced multi-sensor gadgets are in testing right now.</span></div>`;
+    return;
+  }
+  pgrid.innerHTML = list.map(b => `
+    <article class="pcard">
+      <a href="${b.guideUrl}" class="pcard-art">
+        <div class="pcard-thumb" data-thumb-id="${b.id}">
+          <span class="pcard-status ${b.live ? 'live' : ''}">${b.status}</span>
+          ${b.thumbImg ? `<img src="${b.thumbImg}" alt="${b.name}" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .6s var(--ease)" />` : b.svg}
+        </div>
+      </a>
+      <div class="pcard-text">
+        <a href="${b.guideUrl}" class="pcard-top">
+          <b>${b.name}</b>
+          <span class="pcard-go" aria-hidden="true">→</span>
+        </a>
+        <div class="pcard-variant">${b.variant}</div>
+
+        ${b.live ? `
+          <div class="pcard-actions">
+            <a href="${b.guideUrl}" class="mini-link dark">3D Guide →</a>
+            ${b.ytUrl ? `<a href="${b.ytUrl}" target="_blank" rel="noopener" class="mini-link">YouTube ↗</a>` : ''}
+            <a href="${b.comicUrl}" class="mini-link">Read Comic</a>
+            <span class="mini-link">${b.price}</span>
+          </div>
+        ` : `
+          <div class="pcard-actions">
+            <span class="mini-link">${b.price}</span>
+            <a href="${b.guideUrl}" class="mini-link dark">Notify me →</a>
+          </div>
+        `}
+
+        <div class="pcard-meta">
+          <span>⏱ ${b.time}</span>
+          <span class="dots" aria-label="Difficulty ${b.diff} of 3">
+            <i class="${b.diff >= 1 ? 'on' : ''}"></i>
+            <i class="${b.diff >= 2 ? 'on' : ''}"></i>
+            <i class="${b.diff >= 3 ? 'on' : ''}"></i>
+          </span>
+          <span>${b.age}</span>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+const catTabsEl = document.getElementById('cat-tabs');
+if (catTabsEl) {
+  catTabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-tab');
+    if (!btn) return;
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderGrid(btn.dataset.cat);
+  });
+}
+
+renderGrid('all');
+
+/* ============================================================
+   3. SEARCH AUTOCOMPLETE + CYCLING PLACEHOLDER
+   ============================================================ */
+const sInput = document.getElementById('search-input');
+const sDrop = document.getElementById('suggest');
+const placeholders = ['Try Burglar Alarm', 'Try Water Alarm', 'Try Smart Band'];
+let phIdx = 0;
+setInterval(() => {
+  if (document.activeElement !== sInput && !sInput.value) {
+    phIdx = (phIdx + 1) % placeholders.length;
+    sInput.placeholder = placeholders[phIdx];
+  }
+}, 2800);
+
+function updateSuggest() {
+  const q = sInput.value.trim().toLowerCase();
+  if (!q) { sDrop.classList.remove('open'); return; }
+  const hits = BUILDS.filter(b =>
+    b.name.toLowerCase().includes(q) || b.variant.toLowerCase().includes(q)
+  );
+  if (!hits.length) {
+    sDrop.innerHTML = `<div class="sug-row"><div class="sug-info"><b>No build found yet</b><span>Request "${sInput.value}" in our open library!</span></div></div>`;
+  } else {
+    sDrop.innerHTML = hits.map((b, i) => `
+      <a class="sug-row ${i === 0 ? 'active' : ''}" href="${b.guideUrl}">
+        <div class="sug-thumb">${b.svg}</div>
+        <div class="sug-info"><b>${b.name}</b><span>${b.variant}</span></div>
+        <div class="sug-time">${b.time}</div>
+      </a>
+    `).join('');
+  }
+  sDrop.classList.add('open');
+}
+
+sInput.addEventListener('input', updateSuggest);
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) sDrop.classList.remove('open');
+});
+document.getElementById('search-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const first = sDrop.querySelector('a.sug-row');
+  if (first) window.location.href = first.getAttribute('href');
+  else window.location.href = 'build.html?project=burglar-alarm';
+});
+
+/* ============================================================
+   4. HERO LIVE 3D SHOWCASE (BYGGA ISOMETRIC LINE-ART STYLE)
+   ============================================================ */
+const HERO_ITEMS = [
+  {
+    title: 'BURGLAR ALARM',
+    sub: 'Door-mat pressure switch + MDF dock, 8 steps · Ages 9–12',
+    url: 'build.html?project=burglar-alarm',
+    cta: 'Build this →'
+  },
+  {
+    title: 'WATER ALARM',
+    sub: 'Bucket & tank overflow sensor, 7 steps · Ages 9–12',
+    url: 'build.html?project=water-alarm',
+    cta: 'Build this →'
+  },
+  {
+    title: 'SMART BAND',
+    sub: 'Exposed-Tech PCB wrist buzz alarm, 8 steps · Ages 10–13',
+    url: 'build.html?project=smart-band',
+    cta: 'Build this →'
+  },
+  {
+    title: 'AI POWERED CAMERA',
+    sub: 'Stream to phone · Detect objects, faces & actions with custom alerts',
+    url: '#contact',
+    cta: 'Get notified →'
+  }
+];
+
+const cWrap = document.getElementById('hero-canvas-wrap');
+const scene = new THREE.Scene();
+const HERO_FRUSTUM = 5.4;
+function makeHeroCamera() {
+  const aspect = (cWrap.clientWidth || 560) / (cWrap.clientHeight || 380);
+  const cam = new THREE.OrthographicCamera(
+    -HERO_FRUSTUM * aspect / 2, HERO_FRUSTUM * aspect / 2,
+     HERO_FRUSTUM / 2, -HERO_FRUSTUM / 2,
+    -30, 60
+  );
+  cam.position.set(7.6, 5.8, 7.8);
+  cam.lookAt(0.2, 0.45, 0);
+  return cam;
+}
+const camera = makeHeroCamera();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 2, 3));
+renderer.setSize(cWrap.clientWidth || 560, cWrap.clientHeight || 380, false);
+renderer.domElement.style.width = '100%';
+renderer.domElement.style.height = '100%';
+renderer.domElement.style.display = 'block';
+cWrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xeae6dc, 1.15));
+const dl = new THREE.DirectionalLight(0xffffff, 0.85);
+dl.position.set(5, 8, 6);
+scene.add(dl);
+
+// Soft radial floor shadow matching Bygga / build.html
+(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 14, 64, 64, 64);
+  g.addColorStop(0, 'rgba(20, 20, 20, 0.08)');
+  g.addColorStop(0.58, 'rgba(20, 20, 20, 0.032)');
+  g.addColorStop(1, 'rgba(20, 20, 20, 0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  const sh = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 5.4),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
+  );
+  sh.rotation.x = -Math.PI / 2;
+  sh.position.set(0.2, -0.02, 0);
+  scene.add(sh);
+})();
+
+// Helper: crisp Bygga-style flat-shaded mesh with black ink edges!
+function inkMesh(geo, color, edgeCol = 0x181818) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color })));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 24), new THREE.LineBasicMaterial({ color: edgeCol })));
+  return g;
+}
+function inkBox(w, h, d, color) { return inkMesh(new THREE.BoxGeometry(w, h, d), color); }
+function inkCyl(r, h, color, segs = 24) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r + 0.014, r + 0.014, h + 0.014, segs), new THREE.MeshBasicMaterial({ color: 0x181818, side: THREE.BackSide })));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, segs), new THREE.MeshLambertMaterial({ color })));
+  return g;
+}
+function heroWire(p0, t0, t1, p1, col) {
+  const curve = new THREE.CubicBezierCurve3(p0, p0.clone().add(t0), p1.clone().add(t1), p1);
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.036, 10, false), new THREE.MeshBasicMaterial({ color: 0x181818, side: THREE.BackSide })));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.025, 10, false), new THREE.MeshBasicMaterial({ color: col })));
+  return g;
+}
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+const rootGroup = new THREE.Group();
+scene.add(rootGroup);
+
+// --- Model 0: Burglar Alarm (Exact "Start building" intro design — clean MDF pressure pad + wired MDF dock!) ---
+const mAlarm = new THREE.Group();
+const AW = 3.8, AD = 2.7, AH = 0.06, AGAP = 0.24, AEXIT_X = AW / 2 + 0.30;
+const aBase = createMdfBoard(AW, AD, AH, 0.18);
+aBase.position.y = AH / 2;
+stylePart(aBase, { ink: true, tint: 0 });
+
+const aWires = new THREE.Group();
+aWires.add(
+  createBareWireTrack({ boardW: AW, zPos: -0.48, leadCol: PAL.wireNeg, exitX: AEXIT_X }),
+  createBareWireTrack({ boardW: AW, zPos:  0.48, leadCol: PAL.wirePos, exitX: AEXIT_X })
+);
+aWires.position.y = AH;
+
+const aSpacers = new THREE.Group();
+[
+  { w: AW - 0.12, d: 0.26, x: 0, z: -AD / 2 + 0.18 },
+  { w: AW - 0.12, d: 0.26, x: 0, z:  AD / 2 - 0.18 },
+  { w: 0.26, d: AD - 0.76, x: -AW / 2 + 0.18, z: 0 },
+  { w: 0.26, d: AD - 0.76, x:  AW / 2 - 0.18, z: 0 },
+].forEach(s => {
+  const p = createFoamSpacer(s.w, s.d, AGAP);
+  p.position.set(s.x, AGAP / 2, s.z);
+  stylePart(p, { ink: true, tint: 0 });
+  aSpacers.add(p);
+});
+aSpacers.position.y = AH;
+
+const aTop = new THREE.Group();
+const aTopBoard = createMdfBoard(AW, AD, AH, 0.18);
+stylePart(aTopBoard, { ink: true, tint: 0 });
+aTop.add(aTopBoard);
+[-0.82, 0.82].forEach(x => {
+  const strip = createCopperStrip(0.38, AD - 0.04, 0.022);
+  strip.position.set(x, -AH / 2 - 0.012, 0);
+  aTop.add(strip);
+});
+const aRestY = AH + AGAP + AH / 2;
+aTop.position.y = aRestY;
+
+const aDock = createMdfAlarmDock({ position: [3.16, 0, 0.06] });
+const aBat = createBattery9V({ position: aDock.batPos, rotationY: 0 });
+const aBuz = createPiezoBuzzer({ position: aDock.buzPos });
+const aMateA = createDupontMate(); aMateA.position.set(AEXIT_X + 0.17, AH + 0.032, -0.48);
+const aMateB = createDupontMate(); aMateB.position.set(AEXIT_X + 0.17, AH + 0.032,  0.48);
+const aMatA = new THREE.Vector3(AEXIT_X + 0.25, AH + 0.032, -0.48);
+const aMatB = new THREE.Vector3(AEXIT_X + 0.25, AH + 0.032,  0.48);
+const aJ1 = createWire(aBat.ports.plus,  new THREE.Vector3(0.42, 0.25, 0.22), new THREE.Vector3(0.44, 0.28, -0.15), aBuz.ports.plus, PAL.wirePos);
+const aJ2 = createWire(aBuz.ports.minus, new THREE.Vector3(-0.26, 0.03, 0.02), new THREE.Vector3(0.24, 0.03, 0.03), aMatB, PAL.wirePos);
+const aJ3 = createWire(aMatA, new THREE.Vector3(0.24, 0.03, -0.02), new THREE.Vector3(-0.34, 0.42, -0.08), aBat.ports.minus, PAL.wireNeg);
+
+mAlarm.add(aBase, aWires, aSpacers, aTop, aDock.group, aBat.group, aBuz.group, aMateA, aMateB, aJ1.group, aJ2.group, aJ3.group);
+mAlarm.scale.setScalar(0.82);
+mAlarm.position.set(-0.55, 0, 0);
+rootGroup.add(mAlarm);
+
+// --- Model 1: Water Overflow Alarm (Exact "Start building" intro design — bucket at 0.75 + Flex-Jaw Clamp + MDF dock!) ---
+const mMilk = new THREE.Group();
+const wBucket = createWaterBucket({ position: [-1.25, 0, 0], radius: 1.28, height: 1.80 });
+wBucket.setLevel(0.75);
+const wClamp  = createFlexRimClamp({ position: wBucket.rimClipPos });
+const wDock   = createMdfWaterAlarmDock({ position: [2.35, 0, 0] });
+const wBat    = createBattery9V({ position: wDock.batPos, rotationY: 0 });
+const wBuz    = createPiezoBuzzer({ position: wDock.buzPos });
+const wMateA  = createDupontMate(); wMateA.position.set(wDock.wireInA.x - 0.16, wDock.wireInA.y, wDock.wireInA.z);
+const wMateB  = createDupontMate(); wMateB.position.set(wDock.wireInB.x - 0.16, wDock.wireInB.y, wDock.wireInB.z);
+const wP1 = createWire(wClamp.ports.probeA, new THREE.Vector3(0.45, 0.14, -0.05), new THREE.Vector3(-0.45, 0.12, -0.05), wDock.wireInA, PAL.wireSig);
+const wP2 = createWire(wClamp.ports.probeB, new THREE.Vector3(0.45, 0.08,  0.05), new THREE.Vector3(-0.45, 0.08,  0.05), wDock.wireInB, PAL.wirePos);
+const wBB = createWire(wBat.ports.plus, new THREE.Vector3(0.45, 0.25, 0.20), new THREE.Vector3(0.45, 0.25, -0.15), wBuz.ports.plus, PAL.wirePos);
+mMilk.add(wBucket.group, wClamp.group, wDock.group, wBat.group, wBuz.group, wMateA, wMateB, wP1.group, wP2.group, wBB.group);
+mMilk.scale.setScalar(0.76);
+mMilk.position.set(-0.35, 0, 0);
+mMilk.visible = false;
+rootGroup.add(mMilk);
+
+// --- Model 2: Smart Band (Exact "Start building" intro design — completed upright Exposed-Tech pod + oval Velcro strap!) ---
+const mBand = new THREE.Group();
+const sb = createSmartBandExposed();
+sb.coverGroup.position.y = sb.podY + 0.41;
+sb.group.rotation.set(0, 0, 0);
+sb.ledMat.color.setHex(0xf59e0b);
+sb.ledGlow.material.opacity = 0;
+sb.buzzRings.forEach(r => { r.visible = false; r.material.opacity = 0; });
+mBand.add(sb.group);
+mBand.scale.setScalar(1.02);
+mBand.position.set(0, 0.12, 0);
+mBand.visible = false;
+rootGroup.add(mBand);
+
+// --- Model 3: AI Powered Camera (Exact Bulb 3D pocket vision gadget!) ---
+const mCam = new THREE.Group();
+const aiCam = createAiCamera();
+mCam.add(aiCam.group);
+mCam.scale.setScalar(1.02);
+mCam.position.set(0.20, -0.58, 0);
+mCam.visible = false;
+rootGroup.add(mCam);
+
+const MODELS = [mAlarm, mMilk, mBand, mCam];
+let activeHero = 0;
+let userDragRotY = 0;
+let dragging = false, prevX = 0;
+
+cWrap.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  userDragRotY += (e.clientX - prevX) * 0.01;
+  prevX = e.clientX;
+});
+
+function setHeroModel(idx) {
+  activeHero = idx;
+  MODELS.forEach((m, i) => { m.visible = i === idx; });
+  const item = HERO_ITEMS[idx];
+  document.getElementById('hero-title').textContent = item.title;
+  document.getElementById('hero-sub').textContent = item.sub;
+  const cta = document.getElementById('hero-cta');
+  cta.textContent = item.cta;
+  cta.setAttribute('href', item.url);
+  document.querySelectorAll('.hero-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+}
+
+document.getElementById('hero-tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('.hero-tab');
+  if (t) setHeroModel(Number(t.dataset.idx));
+});
+
+function syncHeroSize() {
+  const w = cWrap.clientWidth, h = cWrap.clientHeight;
+  if (!w || !h) return;
+  const aspect = w / h;
+  camera.left = -HERO_FRUSTUM * aspect / 2;
+  camera.right = HERO_FRUSTUM * aspect / 2;
+  camera.top = HERO_FRUSTUM / 2;
+  camera.bottom = -HERO_FRUSTUM / 2;
+  camera.zoom = w < 460 ? 1.18 : 1.0;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 2, 3));
+  renderer.setSize(w, h, false);
+}
+window.addEventListener('resize', syncHeroSize);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncHeroSize).observe(cWrap);
+syncHeroSize();
+
+// Render ultra-crisp 3x Retina orthographic 3D snapshots for the product cards (exact "Start building" intro look!)
+function captureCardThumbs() {
+  const tw = 840, th = 540;
+  const offRen = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  offRen.setPixelRatio(3);
+  offRen.setSize(tw, th, false);
+  const aspect = tw / th;
+  const f = 4.6;
+  const oCam = new THREE.OrthographicCamera(-f * aspect / 2, f * aspect / 2, f / 2, -f / 2, -20, 40);
+
+  // 1. Capture Burglar Alarm (exact "Start building" intro design — clean MDF pressure pad + wired dock)
+  MODELS.forEach(m => { m.visible = false; });
+  mAlarm.visible = true;
+  aTop.position.y = aRestY;
+  aSpacers.scale.y = 1;
+  rootGroup.rotation.y = 0;
+  oCam.position.set(8.0, 5.8, 8.2);
+  oCam.lookAt(0.22, 0.35, 0);
+  oCam.zoom = 1.26; oCam.updateProjectionMatrix();
+  offRen.render(scene, oCam);
+  BUILDS.find(b => b.id === 'burglar-alarm').thumbImg = offRen.domElement.toDataURL('image/png');
+
+  // 2. Capture Water Overflow Alarm (exact "Start building" intro design — bucket at 0.75 + rim clamp + dock)
+  mAlarm.visible = false;
+  mMilk.visible = true;
+  wBucket.setLevel(0.75);
+  oCam.position.set(8.2, 6.0, 8.4);
+  oCam.lookAt(0.32, 0.74, 0);
+  oCam.zoom = 1.28; oCam.updateProjectionMatrix();
+  offRen.render(scene, oCam);
+  BUILDS.find(b => b.id === 'water-alarm').thumbImg = offRen.domElement.toDataURL('image/png');
+
+  // 3. Capture Smart Band (exact "Start building" intro design — upright matte-white pod + oval Velcro strap)
+  mMilk.visible = false;
+  mBand.visible = true;
+  sb.coverGroup.position.y = sb.podY + 0.41;
+  sb.group.rotation.set(0, 0, 0);
+  sb.ledMat.color.setHex(0xf59e0b);
+  sb.ledGlow.material.opacity = 0;
+  sb.buzzRings.forEach(r => { r.visible = false; r.material.opacity = 0; });
+  oCam.position.set(5.4, 3.8, 5.8);
+  oCam.lookAt(0, 0.45, 0);
+  oCam.zoom = 1.24; oCam.updateProjectionMatrix();
+  offRen.render(scene, oCam);
+  BUILDS.find(b => b.id === 'smart-band').thumbImg = offRen.domElement.toDataURL('image/png');
+
+  // 4. Capture AI Powered Camera (square-faced Bulb 3D isometric look!)
+  mBand.visible = false;
+  mCam.visible = true;
+  oCam.position.set(5.4, 3.6, 6.2);
+  oCam.lookAt(0.20, 0.56, 0);
+  oCam.zoom = 1.24; oCam.updateProjectionMatrix();
+  offRen.render(scene, oCam);
+  BUILDS.find(b => b.id === 'ai-camera').thumbImg = offRen.domElement.toDataURL('image/png');
+
+  // Restore Hero to active tab
+  offRen.dispose();
+  setHeroModel(activeHero);
+  const activeCat = document.querySelector('.cat-tab.active')?.dataset.cat || 'all';
+  renderGrid(activeCat);
+}
+captureCardThumbs();
+
+const clock = new THREE.Clock();
+function loop() {
+  requestAnimationFrame(loop);
+  if (!cWrap.clientWidth) return;
+  const t = clock.getElapsedTime();
+
+  // Gentle auto-orbit + user drag (exact clean "Start building" finished models!)
+  rootGroup.rotation.y = Math.sin(t * 0.45) * 0.35 + userDragRotY;
+
+  renderer.render(scene, camera);
+}
+loop();
+</script>
+</body>
+</html>

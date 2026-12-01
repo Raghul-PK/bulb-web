@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bulb Comics #1: The Night Visitor | Bulb</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@700;800&display=swap">
+<style>
+:root{
+  --page:#f5f4f0; --paper:#ffffff; --sunk:#eceae2;
+  --manga-bg:#f8f4e8;
+  --ink:#121212; --ink-2:#52514d; --ink-3:#8c8982;
+  --line:#e4e1d8; --line-2:#d4d0c5;
+  --accent:#ffd21f; --accent-red:#e0453a;
+  --display:"Noto Sans Display","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans",system-ui,-apple-system,sans-serif;
+  --comic:"Bangers",Impact,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+
+/* ---------- Header ---------- */
+.site-head{
+  position:sticky;top:0;z-index:40;height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 max(18px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--page) 90%,transparent);
+  backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.head-left{display:flex;align-items:center;gap:11px;min-width:0}
+.home-mark{
+  width:32px;height:32px;border-radius:50%;background:var(--ink);
+  display:grid;place-items:center;flex:0 0 auto;transition:transform .15s;
+}
+.home-mark:hover{transform:scale(1.06)}
+.head-title{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.head-sub{font-size:12px;color:var(--ink-3);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-right{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+
+.tb-pill{
+  height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);
+  background:var(--paper);font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink);
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.tb-pill:hover{border-color:var(--ink)}
+.tb-pill.active{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+.tb-pill.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb-pill.dark:hover{background:#282828}
+
+/* Mode Segmented Switch */
+.mode-switch{
+  display:inline-flex;background:var(--sunk);border:1px solid var(--line-2);
+  border-radius:999px;padding:2px;gap:2px;
+}
+.mode-btn{
+  height:28px;padding:0 11px;border-radius:999px;border:0;background:transparent;
+  font:600 12px var(--body);color:var(--ink-2);cursor:pointer;transition:all .15s;
+}
+.mode-btn.on{background:var(--ink);color:#fff}
+
+/* ---------- Progress Bar ---------- */
+.prog-track{position:sticky;top:60px;z-index:35;height:3px;background:var(--line);width:100%}
+.prog-fill{height:100%;width:0%;background:var(--ink);transition:width .22s ease}
+
+/* ---------- Spread Reader Mode ---------- */
+.spread-wrap{
+  max-width:1440px;min-height:calc(100dvh - 63px);margin:0 auto;
+  padding:14px 16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+}
+.stage{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-width:0}
+.book{
+  display:flex;justify-content:center;min-width:0;touch-action:pan-y;
+  border-radius:8px;overflow:hidden;background:var(--manga-bg);
+  box-shadow:0 0 0 1.5px var(--ink),0 22px 48px -20px rgba(18,18,18,.32);
+  user-select:none;-webkit-user-select:none;
+}
+.pg-slot{position:relative;cursor:pointer;background:var(--manga-bg)}
+.pg-img{
+  height:calc(100dvh - 134px);width:auto;max-width:calc((100vw - 148px)/2);
+  aspect-ratio:700/990;object-fit:cover;background:var(--manga-bg);
+}
+.book.single .pg-img{max-width:calc(100vw - 128px)}
+.book .pg-slot + .pg-slot::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:22px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(18,18,18,.22),rgba(18,18,18,.04) 45%,transparent);
+}
+.nav{
+  flex:0 0 auto;width:44px;height:44px;border-radius:50%;
+  border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);
+  font-size:1.45rem;line-height:1;cursor:pointer;display:grid;place-items:center;
+  transition:border-color .15s,background .15s,transform .12s;
+}
+.nav:hover:not(:disabled){border-color:var(--ink);background:var(--accent);transform:scale(1.05)}
+.nav:disabled{opacity:.28;cursor:default}
+
+.spread-foot{
+  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  font-size:13px;font-weight:600;color:var(--ink-2);
+}
+.pg-badge{
+  padding:4px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line-2);
+  font-variant-numeric:tabular-nums;color:var(--ink);
+}
+.hint-kbd{font-size:12px;color:var(--ink-3)}
+
+/* ---------- Vertical Scroll (Webtoon) Mode ---------- */
+.scroll-wrap{
+  max-width:740px;margin:0 auto;padding:18px 12px 48px;
+  display:flex;flex-direction:column;gap:18px;align-items:center;
+}
+.scroll-page{
+  width:100%;border-radius:8px;overflow:hidden;background:var(--manga-bg);
+  box-shadow:0 0 0 1.5px var(--ink),0 14px 34px -18px rgba(18,18,18,.28);
+  position:relative;
+}
+.scroll-page img{width:100%;height:auto;aspect-ratio:700/990;object-fit:cover}
+.scroll-num{
+  position:absolute;bottom:10px;right:10px;
+  padding:2px 9px;border-radius:999px;background:rgba(18,18,18,.78);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.04em;
+}
+
+/* ---------- Interactive Manga Finale Card ---------- */
+.finale-card{
+  width:100%;max-width:716px;margin:8px auto 0;
+  background:var(--manga-bg);border:2.5px solid var(--ink);border-radius:10px;
+  box-shadow:6px 6px 0 var(--ink);overflow:hidden;
+}
+.finale-head{
+  background:var(--ink);color:#fff;padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.finale-kicker{
+  display:inline-block;padding:2px 9px;border-radius:4px;background:var(--accent);color:var(--ink);
+  font-family:var(--comic);font-size:14px;letter-spacing:.06em;
+}
+.finale-title{font-family:var(--comic);font-size:26px;letter-spacing:.04em;color:#fff;margin:2px 0 0}
+.sound-btn{
+  height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.1);color:#fff;font:600 12px var(--body);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.sound-btn.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+
+.finale-body{padding:18px;display:grid;gap:16px}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+
+/* Interactive Doormat Pad */
+.mat-pad{
+  position:relative;border:2.5px solid var(--ink);border-radius:8px;
+  background:radial-gradient(circle at 1px 1px,rgba(18,18,18,.12) 1px,transparent 0) 0 0/6px 6px, #e3cca0;
+  padding:22px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transition:transform .08s ease,box-shadow .08s ease,background .12s;
+  box-shadow:0 6px 0 var(--ink);min-height:156px;
+}
+.mat-pad:active,.mat-pad.pressed{
+  transform:translateY(5px);box-shadow:0 1px 0 var(--ink);
+  background:radial-gradient(circle at 1px 1px,rgba(18,18,18,.14) 1px,transparent 0) 0 0/6px 6px, var(--accent);
+}
+.mat-welcome{
+  font-family:var(--comic);font-size:34px;letter-spacing:.08em;color:var(--ink);
+  border:2px dashed rgba(18,18,18,.45);padding:6px 20px;border-radius:4px;
+}
+.mat-sub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.beep-burst{
+  position:absolute;top:-12px;right:-8px;padding:4px 12px;
+  background:var(--accent-red);color:var(--accent);border:2.5px solid var(--ink);
+  font-family:var(--comic);font-size:22px;letter-spacing:.06em;transform:rotate(7deg) scale(0);
+  transition:transform .12s cubic-bezier(.3,1.5,.5,1);pointer-events:none;
+}
+.mat-pad.pressed .beep-burst{transform:rotate(7deg) scale(1)}
+
+/* Live Cross-Section Circuit Box */
+.circuit-box{
+  border:2.5px solid var(--ink);border-radius:8px;background:#16161c;color:#fff;
+  padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.circuit-pill{
+  align-self:flex-start;padding:2px 10px;border-radius:4px;font-family:var(--comic);
+  font-size:15px;letter-spacing:.06em;background:#fff;color:var(--ink);transition:all .12s;
+}
+.circuit-box.closed .circuit-pill{background:var(--accent);color:var(--ink)}
+.circuit-svg{width:100%;height:auto;display:block}
+.circuit-svg .top-plate{transition:transform .1s ease}
+.circuit-box.closed .circuit-svg .top-plate{transform:translateY(14px)}
+.circuit-svg .spark-layer{opacity:0;transition:opacity .08s}
+.circuit-box.closed .circuit-svg .spark-layer{opacity:1}
+.circuit-note{font-size:12px;color:#d6d3ca;line-height:1.35}
+
+.finale-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-top:12px;border-top:1.5px dashed var(--line-2);
+}
+.cta-main{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;
+  background:var(--ink);color:#fff;font-family:var(--display);font-weight:800;font-size:14px;
+  border:2px solid var(--ink);transition:all .15s;
+}
+.cta-main:hover{background:var(--accent);color:var(--ink)}
+.cta-sec{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;
+  background:var(--paper);color:var(--ink);font-weight:700;font-size:13px;border:1.5px solid var(--line-2);
+}
+.cta-sec:hover{border-color:var(--ink)}
+
+/* ---------- Page Picker Modal ---------- */
+.drawer-bg{
+  position:fixed;inset:0;z-index:60;background:rgba(18,18,18,.55);
+  display:none;place-items:center;padding:16px;
+}
+.drawer-bg.open{display:grid}
+.drawer{
+  width:min(820px,100%);max-height:86dvh;overflow:auto;
+  background:var(--page);border:2px solid var(--ink);border-radius:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);padding:18px;
+}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.drawer-top h2{margin:0;font-family:var(--display);font-size:17px;font-weight:800}
+.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px}
+.thumb{
+  background:var(--paper);border:1.5px solid var(--line-2);border-radius:10px;padding:6px;
+  cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:grid;gap:6px;
+  transition:transform .12s,border-color .12s;
+}
+.thumb:hover{transform:translateY(-2px);border-color:var(--ink)}
+.thumb.cur{border-color:var(--ink);background:#fff9dc;box-shadow:0 0 0 1.5px var(--ink)}
+.thumb img{width:100%;aspect-ratio:700/990;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+.thumb small{font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.2}
+
+/* ---------- Mobile Responsive ---------- */
+@media (max-width:760px){
+  .site-head{height:54px;padding:0 10px;gap:6px}
+  .prog-track{top:54px}
+  .head-title{font-size:13.5px}
+  .head-sub,.hide-sm,.hint-kbd{display:none}
+  .tb-pill{height:31px;padding:0 10px;font-size:12px}
+  .mode-btn{height:26px;padding:0 9px;font-size:11.5px}
+  .spread-wrap{padding:10px 8px 18px;min-height:calc(100dvh - 57px)}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .book{grid-column:1/-1;order:1;width:100%}
+  .book.single .pg-img,.pg-img{width:100%;max-width:100%;height:auto;max-height:calc(100dvh - 160px);object-fit:contain}
+  .nav{width:100%;height:44px;border-radius:999px;font-size:1.4rem}
+  #prev{order:2}
+  #next{order:3;background:var(--ink);color:#fff;border-color:var(--ink)}
+  #next:disabled{background:var(--paper);color:var(--ink);border-color:var(--line-2)}
+  .sim-grid{grid-template-columns:1fr}
+  .finale-body{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="head-left">
+    <a href="index.html" class="home-mark" title="Back to Bulb">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z" fill="#ffd21f"/></svg>
+    </a>
+    <div>
+      <div class="head-title">BULB COMICS #1</div>
+      <div class="head-sub">The Night Visitor · Manga Edition</div>
+    </div>
+  </div>
+  <div class="head-right">
+    <div class="mode-switch" role="group" aria-label="Reading mode">
+      <button class="mode-btn" id="btn-spread" type="button">Spread</button>
+      <button class="mode-btn" id="btn-scroll" type="button">Scroll</button>
+    </div>
+    <button class="tb-pill" id="btn-pages" type="button">Pages</button>
+    <a href="build.html?project=burglar-alarm" class="tb-pill dark">3D Guide →</a>
+  </div>
+</header>
+
+<div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+
+<main id="app"></main>
+
+<div class="drawer-bg" id="drawer" aria-hidden="true">
+  <div class="drawer" role="dialog" aria-label="Jump to page">
+    <div class="drawer-top">
+      <h2>Bulb Comics #1 · Pages</h2>
+      <button class="tb-pill" id="drawer-close" type="button">Close ✕</button>
+    </div>
+    <div class="thumb-grid" id="thumb-grid"></div>
+  </div>
+</div>
+
+<script>
+const PAGES = [
+  { n: 1,  title: "Cover · The Night Visitor",     src: "comic-01-cover-manga-b.jpg" },
+  { n: 2,  title: "Cold Open · 2:07 A.M.",         src: "comic-01-manga/page-02.jpg" },
+  { n: 3,  title: "The Clue",                      src: "comic-01-manga/page-03.jpg" },
+  { n: 4,  title: "Failed Traps Montage",          src: "comic-01-manga/page-04.jpg" },
+  { n: 5,  title: "The Eureka Moment",             src: "comic-01-manga/page-05.jpg" },
+  { n: 6,  title: "Build Mode! · X-Ray Cutaway",   src: "comic-01-manga/page-06.jpg" },
+  { n: 7,  title: "Test Fire & Stealth Setup",     src: "comic-01-manga/page-07.jpg" },
+  { n: 8,  title: "2:06 A.M. · Suspense",          src: "comic-01-manga/page-08.jpg" },
+  { n: 9,  title: "The Impact Splash!",            src: "comic-01-manga/page-09.jpg" },
+  { n: 10, title: "The Unmasking · Case Closed",   src: "comic-01-manga/page-10.jpg" },
+  { n: 11, title: "Bonus · 3 Secret Hacks",        src: "comic-01-manga/page-11.jpg" },
+  { n: 12, title: "Finale · Next Issue Teaser",    src: "comic-01-manga/page-12.jpg" }
+];
+
+const isMobile = () => matchMedia("(max-width: 760px)").matches;
+let mode = isMobile() ? "scroll" : "spread";
+let idx = 0; // 0-based page index for spread mode (0..PAGES.length; PAGES.length = Finale interactive card)
+let soundOn = true;
+let audioCtx = null, osc = null, gain = null;
+
+function startBeep(){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    stopBeep();
+    osc = audioCtx.createOscillator();
+    gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.value = 2650;
+    gain.gain.value = 0.06;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+  }catch(_){}
+}
+function stopBeep(){
+  try{ if(osc){ osc.stop(); osc.disconnect(); osc = null; } }catch(_){}
+  try{ if(gain){ gain.disconnect(); gain = null; } }catch(_){}
+}
+
+function finaleHTML(){
+  return `
+  <section class="finale-card" aria-label="Interactive Doormat Circuit">
+    <div class="finale-head">
+      <div>
+        <span class="finale-kicker">INTERACTIVE BONUS</span>
+        <div class="finale-title">TRY THE DOORMAT CIRCUIT!</div>
+      </div>
+      <button class="sound-btn ${soundOn ? "on" : ""}" id="sound-toggle" type="button">
+        ${soundOn ? "🔊 Sound ON" : "🔇 Sound OFF"}
+      </button>
+    </div>
+    <div class="finale-body">
+      <div class="sim-grid">
+        <button class="mat-pad" id="mat-pad" type="button">
+          <span class="beep-burst">BEEEEEEP!!</span>
+          <span class="mat-welcome">WELCOME</span>
+          <span class="mat-sub">Press &amp; hold to step on the mat</span>
+        </button>
+        <div class="circuit-box" id="circuit-box">
+          <span class="circuit-pill" id="circuit-pill">FOOT OFF = CIRCUIT OPEN</span>
+          <svg class="circuit-svg" viewBox="0 0 260 112" aria-hidden="true">
+            <!-- foam spacers -->
+            <rect x="26" y="40" width="22" height="30" fill="#6b6860" stroke="#fff" stroke-width="1.5"/>
+            <rect x="212" y="40" width="22" height="30" fill="#6b6860" stroke="#fff" stroke-width="1.5"/>
+            <!-- base MDF plate -->
+            <rect x="20" y="70" width="220" height="10" rx="2" fill="#d9be92" stroke="#fff" stroke-width="1.5"/>
+            <!-- wire tracks -->
+            <circle cx="104" cy="67" r="4.5" fill="#2fd07a" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="156" cy="67" r="4.5" fill="#ff5a52" stroke="#fff" stroke-width="1.2"/>
+            <!-- wires down to buzzer -->
+            <path d="M104 72 V98 H120" fill="none" stroke="#2fd07a" stroke-width="2.5"/>
+            <path d="M156 72 V98 H140" fill="none" stroke="#ff5a52" stroke-width="2.5"/>
+            <!-- buzzer -->
+            <rect x="118" y="88" width="24" height="18" rx="4" fill="#2b2b34" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="130" cy="97" r="3" fill="#ffd21f"/>
+            <!-- moving top MDF plate + copper strip -->
+            <g class="top-plate">
+              <rect x="20" y="30" width="220" height="10" rx="2" fill="#e8cfa2" stroke="#fff" stroke-width="1.5"/>
+              <rect x="82" y="40" width="96" height="5" fill="#e87a35" stroke="#fff" stroke-width="1"/>
+            </g>
+            <!-- electric sparks when closed -->
+            <g class="spark-layer">
+              <path d="M104 67 L92 80 L108 86 L96 102" fill="none" stroke="#ffd21f" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M156 67 L168 80 L152 86 L164 102" fill="none" stroke="#ffd21f" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="130" cy="97" r="15" fill="none" stroke="#ffd21f" stroke-width="2" stroke-dasharray="4 3"/>
+            </g>
+          </svg>
+          <div class="circuit-note" id="circuit-note">Foam spacers keep an <strong>air gap</strong> between the copper strip and wires A + B.</div>
+        </div>
+      </div>
+      <div class="finale-actions">
+        <a href="build.html?project=burglar-alarm" class="cta-main">Build It For Real in 3D →</a>
+        <a href="index.html" class="cta-sec">← All Bulb Kits</a>
+      </div>
+    </div>
+  </section>`;
+}
+
+function bindFinale(){
+  const pad = document.getElementById("mat-pad");
+  const box = document.getElementById("circuit-box");
+  const pill = document.getElementById("circuit-pill");
+  const note = document.getElementById("circuit-note");
+  const snd = document.getElementById("sound-toggle");
+  if(!pad || !box) return;
+
+  const down = (e) => {
+    if(e) e.preventDefault();
+    pad.classList.add("pressed");
+    box.classList.add("closed");
+    pill.textContent = "FOOT ON = CIRCUIT CLOSED!";
+    note.innerHTML = "Foam squashes → copper bridges <strong>wires A + B</strong> → 9V current fires the buzzer!";
+    startBeep();
+  };
+  const up = () => {
+    pad.classList.remove("pressed");
+    box.classList.remove("closed");
+    pill.textContent = "FOOT OFF = CIRCUIT OPEN";
+    note.innerHTML = "Foam spacers keep an <strong>air gap</strong> between the copper strip and wires A + B.";
+    stopBeep();
+  };
+  pad.addEventListener("pointerdown", down);
+  window.addEventListener("pointerup", up);
+  pad.addEventListener("pointerleave", up);
+  pad.addEventListener("pointercancel", up);
+
+  if(snd){
+    snd.onclick = () => {
+      soundOn = !soundOn;
+      if(!soundOn) stopBeep();
+      snd.classList.toggle("on", soundOn);
+      snd.textContent = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF";
+    };
+  }
+}
+
+function getSpread(i){
+  if(i >= PAGES.length) return ["finale"];
+  if(isMobile() || i === 0) return [i];
+  // Pair (1,2), (3,4), (5,6), (7,8), (9) -> pages 2-3, 4-5, 6-7, 8-9, 10
+  const start = i % 2 === 1 ? i : i - 1;
+  return start + 1 < PAGES.length ? [start, start + 1] : [start];
+}
+
+function render(){
+  const app = document.getElementById("app");
+  const prog = document.getElementById("prog");
+  document.getElementById("btn-spread").classList.toggle("on", mode === "spread");
+  document.getElementById("btn-scroll").classList.toggle("on", mode === "scroll");
+
+  if(mode === "scroll"){
+    app.innerHTML = `
+      <div class="scroll-wrap">
+        ${PAGES.map(p => `
+          <figure class="scroll-page" id="pg-${p.n}" style="margin:0">
+            <img src="${p.src}" alt="Page ${p.n}: ${p.title}" loading="${p.n <= 2 ? "eager" : "lazy"}">
+            <figcaption class="scroll-num">${p.n} / ${PAGES.length}</figcaption>
+          </figure>
+        `).join("")}
+        ${finaleHTML()}
+      </div>`;
+    bindFinale();
+    updateScrollProg();
+    return;
+  }
+
+  const sp = getSpread(idx);
+  const isFinale = sp[0] === "finale";
+  const pct = isFinale ? 100 : ((sp[sp.length - 1] + 1) / (PAGES.length + 1)) * 100;
+  prog.style.width = pct.toFixed(1) + "%";
+
+  const label = isFinale
+    ? "Interactive Circuit Finale"
+    : sp.length === 2
+      ? `Pages ${PAGES[sp[0]].n}–${PAGES[sp[1]].n} of ${PAGES.length}`
+      : `Page ${PAGES[sp[0]].n} of ${PAGES.length} · ${PAGES[sp[0]].title}`;
+
+  app.innerHTML = `
+    <div class="spread-wrap">
+      <div class="stage">
+        <button class="nav" id="prev" aria-label="Previous page" ${!isFinale && sp[0] === 0 ? "disabled" : ""}>‹</button>
+        ${isFinale
+          ? finaleHTML()
+          : `<div class="book ${sp.length === 1 ? "single" : ""}" id="book">
+              ${sp.map((k, pos) => `
+                <div class="pg-slot" data-dir="${sp.length === 2 ? (pos === 0 ? -1 : 1) : 1}">
+                  <img class="pg-img" src="${PAGES[k].src}" alt="Page ${PAGES[k].n}: ${PAGES[k].title}">
+                </div>
+              `).join("")}
+            </div>`
+        }
+        <button class="nav" id="next" aria-label="Next page" ${isFinale ? "disabled" : ""}>›</button>
+      </div>
+      <div class="spread-foot">
+        <span class="pg-badge">${label}</span>
+        <span class="hint-kbd">Use ← → keys or click page to turn</span>
+      </div>
+    </div>`;
+
+  if(isFinale) bindFinale();
+
+  document.getElementById("prev").onclick = () => step(-1);
+  document.getElementById("next").onclick = () => step(1);
+  const bk = document.getElementById("book");
+  if(bk){
+    bk.querySelectorAll(".pg-slot").forEach(el => {
+      el.onclick = () => step(Number(el.dataset.dir));
+    });
+    let sx = null;
+    bk.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    bk.addEventListener("touchend", e => {
+      if(sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if(Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      sx = null;
+    });
+  }
+}
+
+function step(dir){
+  const sp = getSpread(idx);
+  if(sp[0] === "finale"){
+    if(dir < 0) idx = PAGES.length - 1;
+  } else if(dir > 0){
+    idx = Math.min(PAGES.length, sp[sp.length - 1] + 1);
+  } else {
+    idx = Math.max(0, sp[0] - 1);
+  }
+  render();
+}
+
+function updateScrollProg(){
+  if(mode !== "scroll") return;
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+  document.getElementById("prog").style.width = pct.toFixed(1) + "%";
+}
+window.addEventListener("scroll", updateScrollProg, { passive: true });
+
+document.getElementById("btn-spread").onclick = () => { mode = "spread"; render(); window.scrollTo(0, 0); };
+document.getElementById("btn-scroll").onclick = () => { mode = "scroll"; render(); };
+
+document.addEventListener("keydown", e => {
+  if(mode !== "spread") return;
+  if(e.key === "ArrowRight") step(1);
+  if(e.key === "ArrowLeft") step(-1);
+});
+
+/* Page Picker Drawer */
+const drawer = document.getElementById("drawer");
+const thumbGrid = document.getElementById("thumb-grid");
+function openDrawer(){
+  const sp = getSpread(idx);
+  thumbGrid.innerHTML = PAGES.map((p, k) => `
+    <button class="thumb ${mode === "spread" && sp.includes(k) ? "cur" : ""}" data-k="${k}" type="button">
+      <img src="${p.src}" alt="Page ${p.n}" loading="lazy">
+      <small>P${p.n} · ${p.title}</small>
+    </button>
+  `).join("");
+  thumbGrid.querySelectorAll(".thumb").forEach(btn => {
+    btn.onclick = () => {
+      const k = Number(btn.dataset.k);
+      closeDrawer();
+      if(mode === "scroll"){
+        document.getElementById("pg-" + PAGES[k].n)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        idx = k;
+        render();
+      }
+    };
+  });
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+}
+function closeDrawer(){
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden", "true");
+}
+document.getElementById("btn-pages").onclick = openDrawer;
+document.getElementById("drawer-close").onclick = closeDrawer;
+drawer.onclick = e => { if(e.target === drawer) closeDrawer(); };
+
+let lastMob = isMobile();
+window.addEventListener("resize", () => {
+  if(isMobile() !== lastMob){
+    lastMob = isMobile();
+    if(mode === "spread") render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
