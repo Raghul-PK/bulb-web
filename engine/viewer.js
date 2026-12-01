@@ -387,11 +387,15 @@ export function mountViewer(project) {
     }
   }
 
+  const titleName = project.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const waOrderUrl = `https://wa.me/918248649294?text=${encodeURIComponent(`Hi! I'd like to order the Bulb ${titleName} kit (${project.price}). Please share payment & delivery details.`)}`;
+  const openWhatsAppOrder = () => window.open(waOrderUrl, '_blank', 'noopener');
+
   /* 6. Bind Controls */
   document.getElementById('btn-back').addEventListener('click', () => goStep(stepIdx - 1));
   document.getElementById('btn-next').addEventListener('click', () => {
     if (stepIdx < STEPS.length - 1) goStep(stepIdx + 1, { withFlash: true });
-    else openModal('modal-buy');
+    else openWhatsAppOrder();
   });
   document.getElementById('upnext').addEventListener('click', () => goStep(stepIdx + 1, { withFlash: true }));
   document.getElementById('nav-parts').addEventListener('click', () => goStep(1));
@@ -473,8 +477,8 @@ export function mountViewer(project) {
     closeModal('modal-steps');
     goStep(Number(c.dataset.go));
   });
-  document.getElementById('btn-buy').addEventListener('click', () => openModal('modal-buy'));
-  document.getElementById('intro-buy-link').addEventListener('click', () => openModal('modal-buy'));
+  document.getElementById('btn-buy').addEventListener('click', openWhatsAppOrder);
+  document.getElementById('intro-buy-link').addEventListener('click', openWhatsAppOrder);
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('click', (e) => { if (e.target === b) b.classList.remove('open'); }));
 
