@@ -1,0 +1,16 @@
+:root {
+  /* Brand palette — OST / Bulb */
+  --paper: #ffffff;
+  --page: #f5f4f0;
+  --sunk: #f2f0eb;
+  --ink: #121212;
+  --ink-2: #4a4945;
+  --ink-3: #8a877f;
+  --accent: #ffd21f;
+  --accent-soft: #fff4c7;
+  --miss: #c8371d;
+
+  /* Web UI semantics */
+  --blue: #0a5bd3;
+  --ok: #157f45;
+}
