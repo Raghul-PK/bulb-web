@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23121212'/%3E%3Cg transform='translate(4.8 4.8) scale(0.6)'%3E%3Cpath d='M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z' fill='%23ffd21f'/%3E%3Crect x='9.5' y='18.2' width='5' height='1.4' rx='0.7' fill='%23ffd21f'/%3E%3Crect x='10.5' y='20.4' width='3' height='1.3' rx='0.65' fill='%23ffd21f'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Display:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Display:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../brand-palette.css" />
 <style>
   :root {
@@ -235,13 +235,41 @@
   .kit-intro { grid-area: intro; align-self: end; min-width: 0; }
   .kit-purchase { grid-area: purchase; align-self: start; min-width: 0; }
   .kit-title {
-    font-family: var(--display);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.045em;
-    margin: 10px 0 14px;
+    font-family: "Instrument Sans", var(--font);
+    font-weight: 600;
+    font-size: clamp(34px, 4.2vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    margin: 8px 0 10px;
   }
-  .kit-title { font-size: clamp(40px, 5.6vw, 78px); }
+  .kit-use-names {
+    display: inline-grid;
+    isolation: isolate;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .kit-use-names > span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .kit-use-names > .is-current { visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .kit-use-names > span {
+      opacity: 0;
+      filter: blur(5px);
+      transform: skewX(-9deg) scale(1.05, .7);
+      transform-origin: left center;
+      mix-blend-mode: multiply;
+      transition: opacity 580ms ease-in-out, filter 580ms ease-in-out,
+        transform 580ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 580ms;
+    }
+    .kit-use-names > .is-current {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+      transition-delay: 0s;
+    }
+  }
   .kit-description { color: var(--ink-2); }
   .kit-meta {
     display: flex;
@@ -782,8 +810,9 @@
     .kit-photo { width: min(100%, clamp(170px, 53vw, 216px)); justify-self: center; }
     .kit-gallery-track, .kit-packaging img { border-radius: 14px; }
     .kit-meta { font-size: 13px; }
-    .kit-title { font-size: clamp(26px, 6vw, 36px); margin: 5px 0 6px; }
+    .kit-title { font-size: clamp(26px, 6.9vw, 34px); margin: 5px 0 6px; }
     .kit-description { font-size: 14px; }
+    .kit-reuse-example { display: block; }
     .kit-meta { margin-top: 8px; }
     .kit-meta strong { font-size: 24px; }
     .kit-order { width: 100%; }
@@ -877,8 +906,21 @@
     <div class="kit-feature">
       <article class="kit-panel" id="burglar-kit">
         <div class="kit-intro">
-          <h2 class="kit-title">Build your own burglar alarm</h2>
-          <p class="kit-description">A door-mat alarm that beeps when stepped on.</p>
+          <h2 class="kit-title">Burglar Alarm Kit</h2>
+          <p class="kit-description kit-uses">
+            <span class="visually-hidden">Build one circuit. Reuse it as a quiz show buzzer, a snack shelf alarm, a chair prank, or a doormat alarm.</span>
+            <span aria-hidden="true">
+              Build one circuit.
+              <span class="kit-reuse-example">Reuse it as a
+                <span class="kit-use-names">
+                  <span class="is-current">quiz show buzzer.</span>
+                  <span>snack shelf alarm.</span>
+                  <span>chair pranker.</span>
+                  <span>doormat alarm.</span>
+                </span>
+              </span>
+            </span>
+          </p>
           <p class="kit-meta"><strong>₹449</strong><span>Ages 9–12 · About 20 min</span></p>
         </div>
         <figure class="kit-photo" aria-label="Burglar Alarm kit gallery">
@@ -1090,6 +1132,38 @@
     });
     selectKit(0);
     selector.hidden = false;
+  }
+
+  {
+    const reuse = document.querySelector('.kit-uses');
+    const names = [...reuse.querySelectorAll('.kit-use-names > span')];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let visible = false;
+    let timer;
+
+    function showName(index) {
+      names[current].classList.remove('is-current');
+      names[index].classList.add('is-current');
+      current = index;
+    }
+
+    function syncHeadline() {
+      clearInterval(timer);
+      if (motion.matches && current !== 0) showName(0);
+      if (visible && !motion.matches && !document.hidden) {
+        timer = setInterval(() => showName((current + 1) % names.length), 3000);
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncHeadline();
+    });
+    observer.observe(reuse);
+    motion.addEventListener('change', syncHeadline);
+    document.addEventListener('visibilitychange', syncHeadline);
+    syncHeadline();
   }
 
   {
