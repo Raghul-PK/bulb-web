@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bulb Comics #3: Don't Touch Your Face! | Bulb</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@700;800&display=swap">
+<link rel="stylesheet" href="brand-typography.css" />
 <style>
 :root{
   --page:#f5f4f0; --paper:#ffffff; --sunk:#eceae2;
@@ -12,12 +13,9 @@
   --ink:#121212; --ink-2:#52514d; --ink-3:#8c8982;
   --line:#e4e1d8; --line-2:#d4d0c5;
   --accent:#ffd21f; --accent-red:#e0453a;
-  --display:"Noto Sans Display","Noto Sans",system-ui,sans-serif;
-  --body:"Noto Sans",system-ui,-apple-system,sans-serif;
-  --comic:"Bangers",Impact,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html,body { font: var(--type-body); letter-spacing: var(--tracking-body); margin:0;padding:0;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased }
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 
@@ -32,13 +30,15 @@ img{display:block;max-width:100%}
 .head-left{display:flex;align-items:center;gap:11px;min-width:0}
 .home-mark{width:32px;height:32px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:0 0 auto;transition:transform .15s}
 .home-mark:hover{transform:scale(1.06)}
-.head-title{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
-.head-sub{font-size:12px;color:var(--ink-3);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-title { font: var(--type-nav); letter-spacing: normal; white-space:nowrap }
+.head-sub { font: var(--type-detail); letter-spacing: normal; color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 .head-right{display:flex;align-items:center;gap:7px;flex:0 0 auto}
 
-.tb-pill{
+.tb-pill {
+  font: var(--type-nav);
+  letter-spacing: normal;
   height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);
-  background:var(--paper);font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink);
+  background:var(--paper);color:var(--ink);
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s;
 }
 .tb-pill:hover{border-color:var(--ink)}
@@ -46,7 +46,7 @@ img{display:block;max-width:100%}
 .tb-pill.dark:hover{background:#282828}
 
 .mode-switch{display:inline-flex;background:var(--sunk);border:1px solid var(--line-2);border-radius:999px;padding:2px;gap:2px}
-.mode-btn{height:28px;padding:0 11px;border-radius:999px;border:0;background:transparent;font:600 12px var(--body);color:var(--ink-2);cursor:pointer;transition:all .15s}
+.mode-btn { font: var(--type-nav); letter-spacing: normal; height:28px;padding:0 11px;border-radius:999px;border:0;background:transparent;color:var(--ink-2);cursor:pointer;transition:all .15s }
 .mode-btn.on{background:var(--ink);color:#fff}
 
 .prog-track{position:sticky;top:60px;z-index:35;height:3px;background:var(--line);width:100%}
@@ -63,21 +63,21 @@ img{display:block;max-width:100%}
 .nav:hover:not(:disabled){border-color:var(--ink);background:var(--accent);transform:scale(1.05)}
 .nav:disabled{opacity:.28;cursor:default}
 
-.spread-foot{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--ink-2)}
+.spread-foot { font: var(--type-status); letter-spacing: normal; display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--ink-2) }
 .pg-badge{padding:4px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line-2);font-variant-numeric:tabular-nums;color:var(--ink)}
-.hint-kbd{font-size:12px;color:var(--ink-3)}
+.hint-kbd { font: var(--type-detail); letter-spacing: normal; color:var(--ink-3) }
 
 .scroll-wrap{max-width:740px;margin:0 auto;padding:18px 12px 48px;display:flex;flex-direction:column;gap:18px;align-items:center}
 .scroll-page{width:100%;border-radius:8px;overflow:hidden;background:var(--manga-bg);box-shadow:0 0 0 1.5px var(--ink),0 14px 34px -18px rgba(18,18,18,.28);position:relative}
 .scroll-page img{width:100%;height:auto;aspect-ratio:700/990;object-fit:cover}
-.scroll-num{position:absolute;bottom:10px;right:10px;padding:2px 9px;border-radius:999px;background:rgba(18,18,18,.78);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em}
+.scroll-num { font: var(--type-status); letter-spacing: normal; position:absolute;bottom:10px;right:10px;padding:2px 9px;border-radius:999px;background:rgba(18,18,18,.78);color:#fff; }
 
 /* Interactive Smart Band 35° Tilt Finale */
 .finale-card{width:100%;max-width:716px;margin:8px auto 0;background:var(--manga-bg);border:2.5px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
 .finale-head{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .finale-kicker{display:inline-block;padding:2px 9px;border-radius:4px;background:var(--accent);color:var(--ink);font-family:var(--comic);font-size:14px;letter-spacing:.06em}
-.finale-title{font-family:var(--comic);font-size:26px;letter-spacing:.04em;color:#fff;margin:2px 0 0}
-.sound-btn{height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:600 12px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.finale-title { font: var(--type-comic-title); letter-spacing: var(--tracking-comic); color:#fff;margin:2px 0 0 }
+.sound-btn{height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:var(--type-nav);letter-spacing:normal;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .sound-btn.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 
 .finale-body{padding:18px;display:grid;gap:16px}
@@ -100,33 +100,33 @@ img{display:block;max-width:100%}
 .circuit-box.closed .circuit-svg .spark-layer{opacity:1}
 .circuit-svg .ball{transition:transform .16s cubic-bezier(.3,1.2,.4,1)}
 .circuit-box.closed .circuit-svg .ball{transform:translateX(38px)}
-.circuit-note{font-size:12px;color:#d6d3ca;line-height:1.35}
+.circuit-note { font: var(--type-detail); letter-spacing: normal; color:#d6d3ca; }
 
 .finale-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1.5px dashed var(--line-2)}
-.cta-main{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;font-family:var(--display);font-weight:800;font-size:14px;border:2px solid var(--ink);transition:all .15s}
+.cta-main { font: var(--type-action); letter-spacing: normal; display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;border:2px solid var(--ink);transition:all .15s }
 .cta-main:hover{background:var(--accent);color:var(--ink)}
-.cta-sec{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--paper);color:var(--ink);font-weight:700;font-size:13px;border:1.5px solid var(--line-2)}
+.cta-sec { font: var(--type-action); letter-spacing: normal; display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line-2) }
 .cta-sec:hover{border-color:var(--ink)}
 
 .drawer-bg{position:fixed;inset:0;z-index:60;background:rgba(18,18,18,.55);display:none;place-items:center;padding:16px}
 .drawer-bg.open{display:grid}
 .drawer{width:min(820px,100%);max-height:86dvh;overflow:auto;background:var(--page);border:2px solid var(--ink);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:18px}
 .drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.drawer-top h2{margin:0;font-family:var(--display);font-size:17px;font-weight:800}
+.drawer-top h2 { font: var(--type-card); letter-spacing: var(--tracking-card); margin:0; }
 .thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px}
 .thumb{background:var(--paper);border:1.5px solid var(--line-2);border-radius:10px;padding:6px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:grid;gap:6px;transition:transform .12s,border-color .12s}
 .thumb:hover{transform:translateY(-2px);border-color:var(--ink)}
 .thumb.cur{border-color:var(--ink);background:#fff9dc;box-shadow:0 0 0 1.5px var(--ink)}
 .thumb img{width:100%;aspect-ratio:700/990;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
-.thumb small{font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.2}
+.thumb small { font: var(--type-status); letter-spacing: normal; color:var(--ink-2); }
 
 @media (max-width:760px){
   .site-head{height:54px;padding:0 10px;gap:6px}
   .prog-track{top:54px}
-  .head-title{font-size:13.5px}
-  .head-sub,.hint-kbd{display:none}
-  .tb-pill{height:31px;padding:0 10px;font-size:12px}
-  .mode-btn{height:26px;padding:0 9px;font-size:11.5px}
+
+  .head-sub,.hint-kbd { display:none }
+  .tb-pill { height:31px;padding:0 10px; }
+  .mode-btn { height:26px;padding:0 9px; }
   .spread-wrap{padding:10px 8px 18px;min-height:calc(100dvh - 57px)}
   .stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .book{grid-column:1/-1;order:1;width:100%}
@@ -138,6 +138,11 @@ img{display:block;max-width:100%}
   .sim-grid{grid-template-columns:1fr}
   .finale-body{padding:14px}
 }
+@media (max-width: 460px){
+  .site-head{height:88px;flex-wrap:wrap;align-content:center;row-gap:3px}
+  .head-left,.head-right{width:100%}
+  .prog-track{top:88px}
+}
 </style>
 </head>
 <body>
@@ -148,7 +153,7 @@ img{display:block;max-width:100%}
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z" fill="#ffd21f"/><rect x="9.5" y="18.2" width="5" height="1.4" rx="0.7" fill="#ffd21f"/><rect x="10.5" y="20.4" width="3" height="1.3" rx="0.65" fill="#ffd21f"/></svg>
     </a>
     <div>
-      <div class="head-title">BULB COMICS #3</div>
+      <div class="head-title">Bulb Comics #3</div>
       <div class="head-sub">Don't Touch Your Face! · Exposed-Tech Smart Band</div>
     </div>
   </div>
@@ -158,7 +163,7 @@ img{display:block;max-width:100%}
       <button class="mode-btn" id="btn-scroll" type="button">Scroll</button>
     </div>
     <button class="tb-pill" id="btn-pages" type="button">Pages</button>
-    <a href="build.html?project=smart-band" class="tb-pill dark">3D Guide →</a>
+    <a href="build.html?project=smart-band" class="tb-pill dark">3D guide →</a>
   </div>
 </header>
 

@@ -83,7 +83,7 @@ const LOUPE = {
 };
 
 export default {
-  name: 'BURGLAR ALARM',
+  name: 'Burglar Alarm',
   subtitle: 'Door-mat switch · Ages 9–12',
   category: 'Home Security · NCERT Electricity',
   shortDesc: 'Door-mat pressure switch',

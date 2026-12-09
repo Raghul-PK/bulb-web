@@ -92,7 +92,7 @@ const LOUPE = {
 };
 
 export default {
-  name: 'SMART BAND',
+  name: 'Smart Band',
   subtitle: 'Face-touch wrist buzz alarm · Ages 10–13',
   category: 'Wearable Tech · Exposed-Tech PCB',
   shortDesc: 'Face-touch wrist buzz alarm',

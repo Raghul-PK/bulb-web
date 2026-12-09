@@ -63,7 +63,7 @@ const LOUPE = {
 };
 
 export default {
-  name: 'WATER ALARM',
+  name: 'Water Alarm',
   subtitle: 'Bucket & tank overflow sensor · Ages 9–12',
   category: 'Home Water Saver · NCERT Conductivity',
   shortDesc: 'Bucket & tank overflow sensor',

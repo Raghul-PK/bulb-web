@@ -1,0 +1,33 @@
+:root {
+  --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --headline: "Instrument Sans", var(--font);
+  --display: "Noto Sans Display", var(--font);
+  --comic: "Bangers", Impact, sans-serif;
+
+  --type-page: 600 clamp(2rem, 4.2vw, 3.25rem)/1.1 var(--headline);
+  --type-product: 600 clamp(2.125rem, 4.2vw, 3.25rem)/1.1 var(--headline);
+  --type-section: 800 clamp(1.375rem, 2.6vw, 2.25rem)/1.12 var(--display);
+  --type-card: 800 clamp(1.125rem, 1.46vw, 1.375rem)/1.15 var(--display);
+  --type-body: 400 1rem/1.5 var(--font);
+  --type-nav: 600 var(--label-size)/1.4 var(--font);
+  --type-action: 700 .875rem/1.4 var(--font);
+  --type-price: 800 var(--price-size)/1.1 var(--display);
+  --type-detail: 400 var(--label-size)/1.45 var(--font);
+  --type-status: 600 var(--label-size)/1.45 var(--font);
+  --type-comic-title: 400 clamp(1.625rem, 2.5vw, 2.125rem)/1.1 var(--comic);
+
+  --label-size: .875rem;
+  --price-size: 1.625rem;
+  --tracking-heading: -0.035em;
+  --tracking-card: -0.02em;
+  --tracking-body: -0.011em;
+  --tracking-comic: 0.04em;
+}
+
+@media (max-width: 820px) {
+  :root {
+    --type-product: 600 clamp(1.625rem, 6.9vw, 2.125rem)/1.1 var(--headline);
+    --label-size: .8125rem;
+    --price-size: 1.5rem;
+  }
+}

@@ -10,12 +10,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Display:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../brand-palette.css" />
+<link rel="stylesheet" href="../brand-typography.css" />
 <style>
   :root {
     --line: #e8e6e0;
     --line-2: #d9d6ce;
-    --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --display: "Noto Sans Display", "Noto Sans", system-ui, sans-serif;
+
     --r-xl: 28px;
     --r-lg: 20px;
     --r: 14px;
@@ -31,12 +31,11 @@
 
   html { scroll-behavior: smooth; }
   body {
+    font: var(--type-body);
+    letter-spacing: var(--tracking-body);
     background: var(--page);
     color: var(--ink);
-    font-family: var(--font);
-    font-size: 16px;
-    line-height: 1.5;
-    letter-spacing: -0.011em;
+
     -webkit-font-smoothing: antialiased;
   }
 
@@ -92,8 +91,9 @@
   }
 
   .nav-links a {
-    font-size: 14.5px;
-    font-weight: 500;
+    font: var(--type-nav);
+    letter-spacing: normal;
+
     color: var(--ink-2);
     display: inline-flex;
     align-items: center;
@@ -129,6 +129,8 @@
   }
   .kit-selector:not([hidden]) + .kit-feature { border-start-start-radius: 0; }
   .kit-selector button {
+    font: var(--type-nav);
+    letter-spacing: normal;
     min-height: 44px;
     padding: 6px 14px;
     border: 1px solid var(--line);
@@ -137,8 +139,6 @@
     border-radius: 12px 12px 0 0;
     background: var(--sunk);
     color: var(--ink-2);
-    font-size: 14px;
-    font-weight: 700;
   }
   .kit-selector button[aria-selected="true"] {
     border-color: var(--paper);
@@ -161,6 +161,8 @@
     border-radius: 12px;
   }
   .kit-ideas summary {
+    font: var(--type-action);
+    letter-spacing: normal;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -168,8 +170,7 @@
     min-height: 44px;
     padding: 8px 12px;
     list-style: none;
-    font-size: 14px;
-    font-weight: 700;
+
     cursor: pointer;
   }
   .kit-ideas summary::-webkit-details-marker { display: none; }
@@ -235,11 +236,9 @@
   .kit-intro { grid-area: intro; align-self: end; min-width: 0; }
   .kit-purchase { grid-area: purchase; align-self: start; min-width: 0; }
   .kit-title {
-    font-family: "Instrument Sans", var(--font);
-    font-weight: 600;
-    font-size: clamp(34px, 4.2vw, 52px);
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+    font: var(--type-product);
+    letter-spacing: var(--tracking-heading);
+
     margin: 8px 0 10px;
   }
   .kit-use-names {
@@ -272,16 +271,19 @@
   }
   .kit-description { color: var(--ink-2); }
   .kit-meta {
+    font: var(--type-detail);
+    letter-spacing: normal;
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 6px 12px;
     margin-top: 14px;
-    font-size: 14px;
   }
-  .kit-meta strong { font-family: var(--display); font-size: 26px; line-height: 1; }
+  .kit-meta strong { font: var(--type-price); letter-spacing: var(--tracking-card); }
   .kit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
   .kit-order {
+    font: var(--type-action);
+    letter-spacing: normal;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -290,13 +292,12 @@
     border-radius: 999px;
     background: var(--accent);
     color: var(--ink);
-    font-size: 14px;
-    font-weight: 700;
+
     text-align: center;
   }
   .kit-order:hover { background: var(--accent-soft); }
   .kit-order:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-  .kit-guide { font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .kit-guide { font: var(--type-action); letter-spacing: normal; text-decoration: underline; text-underline-offset: 4px; }
   .kit-packaging img {
     object-fit: contain;
     background: var(--sunk);
@@ -304,6 +305,8 @@
   }
 
   .pill-cta {
+    font: var(--type-action);
+    letter-spacing: normal;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -312,8 +315,7 @@
     border-radius: 999px;
     background: var(--ink);
     color: #fff;
-    font-size: 14px;
-    font-weight: 600;
+
     white-space: nowrap;
     transition: transform 0.18s var(--ease), background 0.15s;
   }
@@ -321,11 +323,8 @@
 
   /* ================= 3. HOW IT WORKS (COMPACT STRIP) ================= */
   .section-h2 {
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: clamp(26px, 2.6vw, 36px);
-    letter-spacing: -0.035em;
-    line-height: 1.08;
+    font: var(--type-section);
+    letter-spacing: var(--tracking-heading);
   }
 
   .how { padding: 36px 0 16px; }
@@ -366,16 +365,15 @@
     margin-top: 2px;
   }
   .how-step h3 {
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 16.5px;
-    letter-spacing: -0.02em;
+    font: var(--type-card);
+    letter-spacing: var(--tracking-card);
+
     margin-bottom: 3px;
   }
   .how-step p {
-    font-size: 13.5px;
+    font: var(--type-body);
+    letter-spacing: var(--tracking-body);
     color: var(--ink-2);
-    line-height: 1.45;
   }
 
   /* ================= 4. POPULAR BUILDS ================= */
@@ -404,12 +402,13 @@
   }
   .cat-tabs::-webkit-scrollbar { display: none; }
   .cat-tab {
+    font: var(--type-nav);
+    letter-spacing: normal;
     border: 0;
     background: transparent;
     padding: 7px 14px;
     border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
+
     color: var(--ink-2);
     white-space: nowrap;
     transition: color 0.15s, background 0.15s, box-shadow 0.15s;
@@ -467,11 +466,12 @@
   }
 
   .pcard-status {
+    font: var(--type-status);
+    letter-spacing: normal;
     position: absolute;
     top: 10px; left: 10px;
     z-index: 1;
-    font-size: 11px;
-    font-weight: 700;
+
     padding: 3px 9px;
     border-radius: 999px;
     background: var(--paper);
@@ -493,11 +493,8 @@
     gap: 10px;
   }
   .pcard-top b {
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 21px;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font: var(--type-card);
+    letter-spacing: var(--tracking-card);
   }
   .pcard-go {
     width: 32px; height: 32px;
@@ -514,7 +511,8 @@
   }
 
   .pcard-variant {
-    font-size: 14.5px;
+    font: var(--type-body);
+    letter-spacing: var(--tracking-body);
     color: var(--ink-2);
     margin-top: 3px;
   }
@@ -526,11 +524,12 @@
     margin-top: 14px;
   }
   .mini-link {
+    font: var(--type-action);
+    letter-spacing: normal;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 12.5px;
-    font-weight: 600;
+
     padding: 5px 11px;
     border-radius: 999px;
     background: var(--sunk);
@@ -542,12 +541,13 @@
   .mini-link.dark:hover { background: #2c2c2c; }
 
   .pcard-meta {
+    font: var(--type-detail);
+    letter-spacing: normal;
     margin-top: auto;
     padding-top: 14px;
     display: flex;
     align-items: center;
     gap: 14px;
-    font-size: 13px;
     color: var(--ink-3);
   }
   .dots {
@@ -670,7 +670,7 @@
     align-items: center;
     gap: 8px;
   }
-  .cmp-foot .pill-cta { height: 48px; padding: 0 22px; font-size: 15px; }
+  .cmp-foot .pill-cta { height: 48px; padding: 0 22px; }
 
   /* ================= 6. FOOTER ================= */
   footer { margin-top: 72px; }
@@ -796,12 +796,12 @@
     .brand { font-size: 18px; gap: 7px; }
     .brand-mark { width: 24px; height: 24px; }
     .nav-links { gap: 14px; }
-    .nav-links a { font-size: 13px; }
+
     .nav-links .nav-extra { display: none; }
 
     .kit-shop { padding: 10px 0 28px; }
     .kit-feature { padding: 10px 16px 12px; border-radius: 24px; }
-    .kit-selector button { font-size: 13px; padding-inline: 12px; }
+    .kit-selector button { padding-inline: 12px; }
     .kit-panel:not([hidden]) {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: "intro" "photo" "purchase";
@@ -809,37 +809,33 @@
     }
     .kit-photo { width: min(100%, clamp(170px, 53vw, 216px)); justify-self: center; }
     .kit-gallery-track, .kit-packaging img { border-radius: 14px; }
-    .kit-meta { font-size: 13px; }
-    .kit-title { font-size: clamp(26px, 6.9vw, 34px); margin: 5px 0 6px; }
-    .kit-description { font-size: 14px; }
+
+    .kit-title { margin: 5px 0 6px; }
     .kit-reuse-example { display: block; }
     .kit-meta { margin-top: 8px; }
-    .kit-meta strong { font-size: 24px; }
+
     .kit-order { width: 100%; }
     .kit-actions { gap: 6px 14px; }
-    .kit-actions .kit-guide { display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; }
+    .kit-actions .kit-guide { display: inline-flex; align-items: center; min-height: 32px; }
     .kit-ideas { margin-top: 6px; }
-
-
 
     /* Open Gadget Builds: front & center on mobile */
     .popular { padding: 8px 0 22px; }
     .pop-head { margin-bottom: 10px; }
-    .section-h2 { font-size: 22px; }
+
     .cat-tabs { padding: 2px 2px 12px; gap: 6px; margin: 0 -2px; }
-    .cat-tab { padding: 7px 13px; font-size: 13px; min-height: 34px; }
+    .cat-tab { padding: 7px 13px; min-height: 34px; }
     .pgrid { grid-template-columns: 1fr; gap: 12px; }
     .pcard { border-radius: 18px; }
     .pcard-art { padding: 10px 10px 0; }
     .pcard-thumb { aspect-ratio: 16 / 10; border-radius: 12px; }
-    .pcard-status { top: 8px; left: 8px; font-size: 10.5px; padding: 3px 8px; }
+    .pcard-status { top: 8px; left: 8px; padding: 3px 8px; }
     .pcard-text { padding: 12px 14px 14px; }
-    .pcard-top b { font-size: 18px; }
+
     .pcard-go { width: 30px; height: 30px; }
-    .pcard-variant { font-size: 13.5px; line-height: 1.4; }
     .pcard-actions { gap: 7px; margin-top: 12px; }
-    .mini-link { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
-    .pcard-meta { padding-top: 12px; gap: 12px; font-size: 12.5px; flex-wrap: wrap; }
+    .mini-link { min-height: 34px; padding: 6px 12px; }
+    .pcard-meta { padding-top: 12px; gap: 12px; flex-wrap: wrap; }
 
     .how { padding: 18px 0 12px; }
     .how-head { margin-bottom: 10px; }
@@ -847,8 +843,6 @@
     .how-step { border-left: 0; border-top: 1px solid var(--line-2); padding: 14px 2px; gap: 12px; }
     .how-step:first-child { border-top: 0; padding-left: 2px; }
     .how-n { width: 26px; height: 26px; font-size: 12.5px; }
-    .how-step h3 { font-size: 15px; }
-    .how-step p { font-size: 13px; }
 
     footer { margin-top: 26px; }
     .foot-card { border-radius: 20px; }
@@ -1351,9 +1345,9 @@ function renderGrid(cat = 'all') {
 
         ${b.live ? `
           <div class="pcard-actions">
-            <a href="${b.guideUrl}" class="mini-link dark">3D Guide →</a>
+            <a href="${b.guideUrl}" class="mini-link dark">3D guide →</a>
             ${b.ytUrl ? `<a href="${b.ytUrl}" target="_blank" rel="noopener" class="mini-link">YouTube ↗</a>` : ''}
-            <a href="${b.comicUrl}" class="mini-link">Read Comic</a>
+            <a href="${b.comicUrl}" class="mini-link">Read comic</a>
             <a href="https://wa.me/918248649294?text=${encodeURIComponent(`Hi! I'd like to order the Bulb ${b.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())} kit (${b.price.replace(/^Kit\s+/i, '')}). Please share payment & delivery details.`)}" target="_blank" rel="noopener" class="mini-link">${b.price}</a>
           </div>
         ` : `
