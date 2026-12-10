@@ -192,8 +192,8 @@
     --part-image: url("../burglar-alarm-kit-contents.jpg");
   }
   .kit-contents img { aspect-ratio: 1; border-radius: 18px; }
+  .kit-contents:has(.kit-part[aria-expanded="true"]) img { filter: brightness(0.84); }
   .kit-part {
-    --detail-size: clamp(50px, 21cqi, 100px);
     position: absolute;
     left: calc(var(--x) * 1%);
     top: calc(var(--y) * 1%);
@@ -222,29 +222,105 @@
     font: var(--type-action);
     line-height: 1;
   }
-  .kit-part-detail, .kit-part-label { display: none; position: absolute; }
+  .kit-part-detail, .kit-part-label { position: absolute; pointer-events: none; }
   .kit-part[aria-expanded="true"] { z-index: 2; }
-  .kit-part[aria-expanded="true"] .kit-part-detail,
   .kit-part[aria-expanded="true"] .kit-part-label { display: block; }
   .kit-part-detail {
-    top: 50%;
-    left: 50%;
-    width: var(--detail-size);
+    top: calc(50% - var(--y) * 1cqi);
+    left: calc(50% - var(--x) * 1cqi);
+    width: 100cqi;
     aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border: 2px solid var(--accent);
-    border-radius: 12px;
-    background-image: var(--part-image);
-    background-repeat: no-repeat;
-    background-size: 155cqi 155cqi;
-    background-position:
-      calc(50% + (50 - var(--x)) * 1.55cqi)
-      calc(50% + (50 - var(--y)) * 1.55cqi);
-    box-shadow: 0 4px 16px #12121255;
-    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 4px 7px #12121260);
+    transform-origin: calc(var(--x) * 1%) calc(var(--y) * 1%);
+  }
+  .kit-part-detail::before,
+  .kit-part-wires .kit-part-detail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--part-image) center / cover no-repeat;
+    clip-path: var(--part-outline);
+    filter: contrast(1.18) brightness(1.13);
+  }
+  .kit-part[aria-expanded="true"] .kit-part-detail {
+    opacity: 1;
+    transform: scale(var(--part-zoom));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kit-contents img { transition: filter 160ms ease; }
+    .kit-part-detail { transition: opacity 160ms ease, transform 180ms var(--ease); }
+  }
+
+  /* Each outline is traced against the original square kit photo. */
+  .kit-part-comic {
+    --part-zoom: 1.1;
+    --label-offset: 24cqi;
+    --part-outline: polygon(
+      4.95% 15.49%, 5.34% 14.97%, 25.26% 4.04%, 26.69% 3.65%,
+      29.95% 8.59%, 39.71% 6.25%, 39.97% 6.77%, 47.79% 39.06%,
+      43.36% 40.36%, 28.26% 53.52%, 3.78% 28.26%, 8.85% 23.70%
+    );
+  }
+  .kit-part-boards {
+    --part-zoom: 1.22;
+    --label-offset: 18cqi;
+    --part-outline: polygon(
+      49.74% 21.88%, 63.02% 14.97%, 64.06% 14.71%, 64.84% 15.36%,
+      66.93% 19.79%, 80.99% 22.66%, 81.51% 23.18%, 76.43% 47.14%,
+      75.78% 47.79%, 60.16% 44.01%, 59.51% 42.84%, 49.48% 23.05%,
+      49.35% 22.40%
+    );
+  }
+  .kit-part-box {
+    --part-zoom: 1.1;
+    --part-outline: polygon(
+      36.33% 49.09%, 63.41% 48.83%, 63.80% 53.65%, 65.10% 96.48%,
+      35.81% 96.88%, 35.94% 54.17%
+    );
+  }
+  .kit-part-assembly {
+    --part-zoom: 1.6;
+    --label-offset: 8cqi;
+    --part-outline: polygon(
+      67.84% 51.69%, 75.65% 51.04%, 76.69% 51.17%, 76.95% 51.95%,
+      77.21% 55.34%, 79.04% 55.08%, 81.51% 53.65%, 82.55% 53.52%,
+      82.55% 54.43%, 81.51% 54.56%, 79.17% 55.99%, 77.34% 56.25%,
+      77.86% 61.20%, 77.60% 61.98%, 68.23% 62.50%, 67.71% 61.85%,
+      67.06% 52.73%, 67.32% 52.08%
+    );
+  }
+  .kit-part-tape {
+    --part-zoom: 1.38;
+    --label-offset: 4cqi;
+    --part-outline: polygon(
+      45.70% 9.77%, 48.05% 9.90%, 62.76% 13.15%, 62.37% 15.10%,
+      52.21% 12.50%, 45.57% 10.81%
+    );
+  }
+  .kit-part-wires {
+    --part-zoom: 1.2;
+    --label-offset: 16cqi;
+    --part-outline: polygon(
+      71.35% 9.90%, 71.74% 8.07%, 73.18% 6.51%, 74.74% 5.86%,
+      76.43% 5.99%, 78.26% 6.77%, 80.60% 8.20%, 82.81% 10.29%,
+      83.85% 12.24%, 84.24% 14.06%, 83.59% 15.36%, 82.03% 16.41%,
+      80.21% 16.93%, 77.86% 16.67%, 75.13% 15.76%, 72.79% 14.19%,
+      71.88% 12.76%
+    );
+  }
+  .kit-part-wires .kit-part-detail::after {
+    clip-path: polygon(
+      83.85% 18.62%, 83.85% 17.06%, 84.51% 15.62%, 86.07% 14.71%,
+      88.41% 14.58%, 90.49% 15.76%, 92.45% 17.84%, 94.14% 20.70%,
+      95.31% 23.57%, 95.57% 25.91%, 94.92% 27.99%, 93.49% 29.17%,
+      91.93% 29.30%, 89.71% 28.91%, 87.11% 28.12%, 85.81% 26.43%,
+      85.16% 24.48%, 84.77% 22.01%, 85.03% 19.66%, 84.64% 18.88%
+    );
   }
   .kit-part-label {
-    bottom: calc(50% + var(--detail-size) / 2);
+    display: none;
+    bottom: calc(50% + var(--label-offset));
     left: 50%;
     transform: translateX(-50%);
     width: max-content;
@@ -257,8 +333,12 @@
     text-align: left;
   }
   .kit-part-label span { display: block; font: var(--type-detail); }
-  .kit-part-below .kit-part-label { top: calc(50% + var(--detail-size) / 2); bottom: auto; }
+  .kit-part-below .kit-part-label { top: calc(50% + var(--label-offset)); bottom: auto; }
   .kit-part-right .kit-part-label { left: auto; right: 0; transform: none; }
+  .kit-part-box .kit-part-label {
+    inset: 50% calc(50% + 17cqi) auto auto;
+    transform: translateY(-50%);
+  }
   .kit-intro { grid-area: intro; align-self: end; min-width: 0; }
   .kit-purchase { grid-area: purchase; align-self: start; min-width: 0; }
   .kit-title {
@@ -827,7 +907,7 @@
       grid-template-areas: "intro" "photo" "purchase";
       gap: 12px;
     }
-    .kit-photo { width: min(100%, clamp(170px, 53vw, 216px)); justify-self: center; }
+    .kit-build-preview { width: min(100%, clamp(170px, 53vw, 216px)); justify-self: center; }
     .kit-contents img, .kit-build-preview img { border-radius: 14px; }
 
     .kit-title { margin: 5px 0 6px; }
@@ -931,23 +1011,33 @@
           <p class="kit-meta"><strong>₹449</strong><span>Ages 9–12 · About 20 min</span></p>
         </div>
         <figure class="kit-photo kit-contents" aria-label="Burglar Alarm kit contents">
-          <img src="../burglar-alarm-kit-contents.jpg" width="1536" height="1536" fetchpriority="high" alt="Burglar Alarm box, Bulb comic, pressure switch parts, wires, and battery-powered alarm module laid out together" />
-          <button type="button" class="kit-part kit-part-below" style="--x: 27; --y: 31" aria-label="Bulb comic" aria-expanded="false">
+          <img src="../burglar-alarm-kit-contents.jpg" width="1536" height="1536" fetchpriority="high" alt="Burglar Alarm box, Bulb comic, pressure switch parts, wires, copper tape, and battery-powered alarm module laid out together" />
+          <button type="button" class="kit-part kit-part-comic kit-part-below" style="--x: 27; --y: 31" aria-label="Bulb comic" aria-expanded="false">
             <span class="kit-part-detail" aria-hidden="true"></span>
             <span class="kit-part-marker" aria-hidden="true">+</span>
             <span class="kit-part-label" aria-hidden="true">Bulb comic</span>
           </button>
-          <button type="button" class="kit-part kit-part-below kit-part-right" style="--x: 65; --y: 34" aria-label="MDF and acrylic boards" aria-expanded="false">
+          <button type="button" class="kit-part kit-part-tape kit-part-below" style="--x: 54; --y: 12.4" aria-label="Copper tape" aria-expanded="false">
+            <span class="kit-part-detail" aria-hidden="true"></span>
+            <span class="kit-part-marker" aria-hidden="true">+</span>
+            <span class="kit-part-label" aria-hidden="true">Copper tape</span>
+          </button>
+          <button type="button" class="kit-part kit-part-wires kit-part-below kit-part-right" style="--x: 85; --y: 15" aria-label="Connecting wires" aria-expanded="false">
+            <span class="kit-part-detail" aria-hidden="true"></span>
+            <span class="kit-part-marker" aria-hidden="true">+</span>
+            <span class="kit-part-label" aria-hidden="true">Connecting wires</span>
+          </button>
+          <button type="button" class="kit-part kit-part-boards kit-part-below kit-part-right" style="--x: 65; --y: 34" aria-label="MDF and acrylic boards" aria-expanded="false">
             <span class="kit-part-detail" aria-hidden="true"></span>
             <span class="kit-part-marker" aria-hidden="true">+</span>
             <span class="kit-part-label" aria-hidden="true">MDF and acrylic boards</span>
           </button>
-          <button type="button" class="kit-part" style="--x: 50; --y: 77" aria-label="Kit box" aria-expanded="false">
+          <button type="button" class="kit-part kit-part-box" style="--x: 50; --y: 77" aria-label="Kit box" aria-expanded="false">
             <span class="kit-part-detail" aria-hidden="true"></span>
             <span class="kit-part-marker" aria-hidden="true">+</span>
             <span class="kit-part-label" aria-hidden="true">Kit box</span>
           </button>
-          <button type="button" class="kit-part kit-part-right" style="--x: 72; --y: 55" aria-label="Alarm assembly with buzzer, battery, and on/off switch" aria-expanded="false">
+          <button type="button" class="kit-part kit-part-assembly kit-part-right" style="--x: 72; --y: 55" aria-label="Alarm assembly with buzzer, battery, and on/off switch" aria-expanded="false">
             <span class="kit-part-detail" aria-hidden="true"></span>
             <span class="kit-part-marker" aria-hidden="true">+</span>
             <span class="kit-part-label" aria-hidden="true">Alarm assembly<span>Buzzer, battery, and on/off switch</span></span>
