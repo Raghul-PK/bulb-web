@@ -185,54 +185,80 @@
   .kit-ideas li { font-size: 14px; }
   .kit-ideas li span { display: block; color: var(--ink-2); }
   .kit-photo { grid-area: photo; min-width: 0; }
-  .kit-gallery { position: relative; }
-  .kit-gallery-track {
-    display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    border-radius: 18px;
-    background: var(--sunk);
+  .kit-photo img { display: block; width: 100%; height: auto; }
+  .kit-contents {
+    position: relative;
+    container-type: inline-size;
+    --part-image: url("../burglar-alarm-kit-contents.jpg");
   }
-  .kit-gallery-track::-webkit-scrollbar { display: none; }
-  .kit-gallery-track:focus-visible, .kit-gallery-arrow:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-  }
-  .kit-photo img {
-    display: block;
-    flex: 0 0 100%;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: center 55%;
-    scroll-snap-align: start;
-  }
-  .kit-gallery-arrow {
+  .kit-contents img { aspect-ratio: 1; border-radius: 18px; }
+  .kit-part {
+    --detail-size: clamp(50px, 21cqi, 100px);
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    transform: translate(-50%, -50%);
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--paper);
-    box-shadow: 0 2px 10px #12121230;
+    background: transparent;
   }
-  .kit-gallery-arrow[hidden] { display: none; }
-  .kit-gallery-arrow:disabled { opacity: 0.55; cursor: default; }
-  .kit-gallery-arrow:hover:not(:disabled) { background: var(--accent-soft); }
-  .kit-gallery-prev { left: 10px; }
-  .kit-gallery-next { right: 10px; }
-  @media (prefers-reduced-motion: reduce) {
-    .kit-gallery-track { scroll-behavior: auto; }
+  .kit-part:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .kit-part-marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--ink);
+    font: var(--type-action);
+    line-height: 1;
   }
+  .kit-part-detail, .kit-part-label { display: none; position: absolute; }
+  .kit-part[aria-expanded="true"] { z-index: 2; }
+  .kit-part[aria-expanded="true"] .kit-part-detail,
+  .kit-part[aria-expanded="true"] .kit-part-label { display: block; }
+  .kit-part-detail {
+    top: 50%;
+    left: 50%;
+    width: var(--detail-size);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    background-image: var(--part-image);
+    background-repeat: no-repeat;
+    background-size: 155cqi 155cqi;
+    background-position:
+      calc(50% + (50 - var(--x)) * 1.55cqi)
+      calc(50% + (50 - var(--y)) * 1.55cqi);
+    box-shadow: 0 4px 16px #12121255;
+    pointer-events: none;
+  }
+  .kit-part-label {
+    bottom: calc(50% + var(--detail-size) / 2);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 8rem;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font: var(--type-status);
+    text-align: left;
+  }
+  .kit-part-label span { display: block; font: var(--type-detail); }
+  .kit-part-below .kit-part-label { top: calc(50% + var(--detail-size) / 2); bottom: auto; }
+  .kit-part-right .kit-part-label { left: auto; right: 0; transform: none; }
   .kit-intro { grid-area: intro; align-self: end; min-width: 0; }
   .kit-purchase { grid-area: purchase; align-self: start; min-width: 0; }
   .kit-title {
@@ -298,7 +324,8 @@
   .kit-order:hover { background: var(--accent-soft); }
   .kit-order:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   .kit-guide { font: var(--type-action); letter-spacing: normal; text-decoration: underline; text-underline-offset: 4px; }
-  .kit-packaging img {
+  .kit-build-preview img {
+    aspect-ratio: 1;
     object-fit: contain;
     background: var(--sunk);
     border-radius: 18px;
@@ -450,13 +477,6 @@
     overflow: hidden;
     position: relative;
   }
-  .pcard-thumb svg {
-    width: 86%;
-    height: 86%;
-    transition: transform 0.6s var(--ease);
-  }
-  .pcard:hover .pcard-thumb svg { transform: scale(1.04); }
-  .pcard-thumb.has-preview > svg { display: none; }
   .pcard-preview {
     position: absolute;
     inset: 0;
@@ -808,7 +828,7 @@
       gap: 12px;
     }
     .kit-photo { width: min(100%, clamp(170px, 53vw, 216px)); justify-self: center; }
-    .kit-gallery-track, .kit-packaging img { border-radius: 14px; }
+    .kit-contents img, .kit-build-preview img { border-radius: 14px; }
 
     .kit-title { margin: 5px 0 6px; }
     .kit-reuse-example { display: block; }
@@ -858,13 +878,6 @@
     .foot-base { padding: 14px 4px 0; font-size: 12px; gap: 6px; }
   }
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.164.1/build/three.module.js"
-  }
-}
-</script>
 </head>
 <body>
 
@@ -917,22 +930,28 @@
           </p>
           <p class="kit-meta"><strong>₹449</strong><span>Ages 9–12 · About 20 min</span></p>
         </div>
-        <figure class="kit-photo" aria-label="Burglar Alarm kit gallery">
-          <div class="kit-gallery">
-            <div class="kit-gallery-track" id="burglar-alarm-photos" role="group" aria-label="Product photos" tabindex="0">
-              <img src="../burglar-alarm-box.jpg" width="800" height="1423" fetchpriority="high" data-caption="Front of box" alt="Bulb Burglar Alarm box with manga artwork and a window showing the kit parts" />
-              <img src="../burglar-alarm-box-back.jpg" width="800" height="1423" loading="lazy" data-caption="Back of box" alt="Back of the box showing the manga preview and a labeled assembly diagram" />
-              <img src="../burglar-alarm-module.jpg" width="800" height="1423" loading="lazy" data-caption="Alarm module" alt="Assembled alarm module with a buzzer, rocker switch, battery, and two leads" />
-              <img src="../burglar-alarm-box-edge.jpg" width="800" height="1423" loading="lazy" data-caption="Box edge" alt="Bottom edge of the Burglar Alarm box showing the age and battery information" />
-            </div>
-            <button class="kit-gallery-arrow kit-gallery-prev" type="button" aria-label="Previous photo" aria-controls="burglar-alarm-photos" hidden>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-            </button>
-            <button class="kit-gallery-arrow kit-gallery-next" type="button" aria-label="Next photo" aria-controls="burglar-alarm-photos" hidden>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-            </button>
-          </div>
-          <figcaption class="visually-hidden" aria-live="polite">Front of box · 1 of 4</figcaption>
+        <figure class="kit-photo kit-contents" aria-label="Burglar Alarm kit contents">
+          <img src="../burglar-alarm-kit-contents.jpg" width="1536" height="1536" fetchpriority="high" alt="Burglar Alarm box, Bulb comic, pressure switch parts, wires, and battery-powered alarm module laid out together" />
+          <button type="button" class="kit-part kit-part-below" style="--x: 27; --y: 31" aria-label="Bulb comic" aria-expanded="false">
+            <span class="kit-part-detail" aria-hidden="true"></span>
+            <span class="kit-part-marker" aria-hidden="true">+</span>
+            <span class="kit-part-label" aria-hidden="true">Bulb comic</span>
+          </button>
+          <button type="button" class="kit-part kit-part-below kit-part-right" style="--x: 65; --y: 34" aria-label="MDF and acrylic boards" aria-expanded="false">
+            <span class="kit-part-detail" aria-hidden="true"></span>
+            <span class="kit-part-marker" aria-hidden="true">+</span>
+            <span class="kit-part-label" aria-hidden="true">MDF and acrylic boards</span>
+          </button>
+          <button type="button" class="kit-part" style="--x: 50; --y: 77" aria-label="Kit box" aria-expanded="false">
+            <span class="kit-part-detail" aria-hidden="true"></span>
+            <span class="kit-part-marker" aria-hidden="true">+</span>
+            <span class="kit-part-label" aria-hidden="true">Kit box</span>
+          </button>
+          <button type="button" class="kit-part kit-part-right" style="--x: 72; --y: 55" aria-label="Alarm assembly with buzzer, battery, and on/off switch" aria-expanded="false">
+            <span class="kit-part-detail" aria-hidden="true"></span>
+            <span class="kit-part-marker" aria-hidden="true">+</span>
+            <span class="kit-part-label" aria-hidden="true">Alarm assembly<span>Buzzer, battery, and on/off switch</span></span>
+          </button>
         </figure>
         <div class="kit-purchase">
           <div class="kit-actions">
@@ -957,8 +976,8 @@
           <p class="kit-description">Build a sensor that beeps before a bucket overflows.</p>
           <p class="kit-meta"><strong>₹449</strong><span>Ages 9–12 · About 20 min</span></p>
         </div>
-        <figure class="kit-photo kit-packaging">
-          <img src="../packaging-02-concept-a.jpg" width="1085" height="1600" loading="lazy" alt="Water Alarm packaging concept with the sensor shown in the box window" />
+        <figure class="kit-photo kit-build-preview">
+          <img src="../art/water-alarm.webp" width="840" height="540" loading="lazy" alt="Water Alarm with its two-jaw clamp and adjustable probes mounted on a bucket" />
         </figure>
         <div class="kit-purchase">
           <div class="kit-actions">
@@ -1161,39 +1180,44 @@
   }
 
   {
-    const track = document.getElementById('burglar-alarm-photos');
-    const photos = [...track.querySelectorAll('img')];
-    const gallery = track.closest('figure');
-    const previous = gallery.querySelector('.kit-gallery-prev');
-    const next = gallery.querySelector('.kit-gallery-next');
-    const caption = gallery.querySelector('figcaption');
-    let current = -1;
+    const parts = document.querySelectorAll('.kit-part');
+    let active = null;
+    let pinned = null;
 
-    function updatePhoto() {
-      const index = Math.round(track.scrollLeft / track.clientWidth);
-      if (index === current || !photos[index]) return;
-      current = index;
-      caption.textContent = `${photos[index].dataset.caption} · ${index + 1} of ${photos.length}`;
-      previous.disabled = index === 0;
-      next.disabled = index === photos.length - 1;
+    function showPart(part) {
+      if (active === part) return;
+      active?.setAttribute('aria-expanded', 'false');
+      active = part;
+      active?.setAttribute('aria-expanded', 'true');
     }
 
-    function movePhoto(offset) {
-      const index = Math.max(0, Math.min(current + offset, photos.length - 1));
-      track.scrollTo({ left: index * track.clientWidth });
+    function closeParts() {
+      pinned = null;
+      showPart(null);
     }
 
-    previous.addEventListener('click', () => movePhoto(-1));
-    next.addEventListener('click', () => movePhoto(1));
-    track.addEventListener('scroll', updatePhoto, { passive: true });
-    track.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+    parts.forEach(part => {
+      part.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') showPart(part);
+      });
+      part.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse') showPart(pinned);
+      });
+      part.addEventListener('focus', () => {
+        if (part.matches(':focus-visible')) showPart(part);
+      });
+      part.addEventListener('blur', () => showPart(pinned));
+      part.addEventListener('click', () => {
+        pinned = pinned === part ? null : part;
+        showPart(pinned);
+      });
     });
-    updatePhoto();
-    previous.hidden = false;
-    next.hidden = false;
+    document.addEventListener('pointerdown', event => {
+      if (!event.target.closest('.kit-part')) closeParts();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeParts();
+    });
   }
 </script>
 
@@ -1205,7 +1229,7 @@ const BUILDS = [
   {
     id: 'burglar-alarm',
     name: 'BURGLAR ALARM',
-    variant: 'Door-mat pressure switch · NCERT Electricity',
+    variant: 'Acrylic pressure switch · Monoblock enclosure',
     time: '20 min',
     diff: 1,
     age: 'Ages 9–12',
@@ -1216,21 +1240,11 @@ const BUILDS = [
     guideUrl: '../build.html?project=burglar-alarm',
     comicUrl: '../comic-1.html',
     ytUrl: 'https://www.youtube.com/watch?v=fKOVR5PbtXI',
-    svg: `<svg viewBox="0 0 240 160" fill="none">
-      <polygon points="34,104 120,70 206,104 120,138" fill="#fff" stroke="#121212" stroke-width="2.4" stroke-linejoin="round"/>
-      <line x1="78" y1="96" x2="154" y2="118" stroke="#157f45" stroke-width="2.8" stroke-linecap="round"/>
-      <line x1="98" y1="88" x2="174" y2="110" stroke="#c8371d" stroke-width="2.8" stroke-linecap="round"/>
-      <polygon points="34,62 120,28 206,62 120,96" fill="#ffd21f" fill-opacity="0.35" stroke="#121212" stroke-width="2.4" stroke-linejoin="round"/>
-      <rect x="176" y="26" width="28" height="44" rx="4" fill="#fff" stroke="#121212" stroke-width="2.2"/>
-      <rect x="176" y="26" width="28" height="14" rx="3" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
-      <circle cx="52" cy="40" r="14" fill="#fff" stroke="#121212" stroke-width="2.2"/>
-      <circle cx="52" cy="40" r="5" fill="#121212"/>
-    </svg>`
   },
   {
     id: 'water-alarm',
     name: 'WATER ALARM',
-    variant: 'Bucket & tank overflow sensor · Conductivity',
+    variant: 'Two-jaw rim clamp · Adjustable water-level probes',
     time: '20 min',
     diff: 1,
     age: 'Ages 9–12',
@@ -1241,14 +1255,6 @@ const BUILDS = [
     guideUrl: '../build.html?project=water-alarm',
     comicUrl: '../comic-2.html',
     ytUrl: 'https://www.youtube.com/watch?v=v-VT2_qfCs8',
-    svg: `<svg viewBox="0 0 240 160" fill="none">
-      <path d="M62 56h116v66c0 12-10 20-22 20H84c-12 0-22-8-22-20V56Z" fill="#fff" stroke="#121212" stroke-width="2.4"/>
-      <ellipse cx="120" cy="56" rx="58" ry="14" fill="#fff4c7" stroke="#121212" stroke-width="2.4"/>
-      <path d="M98 44c4-14 14-18 22-8 8-10 22-6 24 8" fill="#fff" stroke="#121212" stroke-width="2.2" stroke-linecap="round"/>
-      <rect x="166" y="34" width="16" height="38" rx="4" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
-      <line x1="170" y1="72" x2="170" y2="92" stroke="#121212" stroke-width="2.2"/>
-      <line x1="178" y1="72" x2="178" y2="92" stroke="#121212" stroke-width="2.2"/>
-    </svg>`
   },
   {
     id: 'smart-band',
@@ -1264,18 +1270,6 @@ const BUILDS = [
     guideUrl: '../build.html?project=smart-band',
     comicUrl: '../comic-3.html',
     ytUrl: 'https://www.youtube.com/watch?v=2M0TTFZJUA0',
-    svg: `<svg viewBox="0 0 240 160" fill="none">
-      <!-- Curved wearable strap loop -->
-      <path d="M72 72C52 84 48 118 76 132C100 144 140 144 164 132C192 118 188 84 168 72" stroke="#121212" stroke-width="11" stroke-linecap="round"/>
-      <path d="M72 72C52 84 48 118 76 132C100 144 140 144 164 132C192 118 188 84 168 72" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-      <!-- Rounded watch pod -->
-      <rect x="64" y="42" width="112" height="44" rx="12" fill="#f4f0e4" stroke="#121212" stroke-width="2.4"/>
-      <!-- 30 deg tilt switch + yellow ball -->
-      <g transform="rotate(-24 120 62)">
-        <rect x="96" y="54" width="48" height="16" rx="7" fill="#fff" stroke="#121212" stroke-width="2"/>
-        <circle cx="132" cy="62" r="5" fill="#ffd21f" stroke="#121212" stroke-width="1.6"/>
-      </g>
-    </svg>`
   },
   {
     id: 'ai-camera',
@@ -1290,30 +1284,6 @@ const BUILDS = [
     cats: ['all', 'maker'],
     guideUrl: '#contact',
     comicUrl: '#contact',
-    svg: `<svg viewBox="0 0 240 160" fill="none">
-      <ellipse cx="120" cy="136" rx="68" ry="8" fill="#121212" fill-opacity="0.06"/>
-      <!-- Top shutter button -->
-      <rect x="64" y="34" width="22" height="10" rx="3" fill="#ffd21f" stroke="#121212" stroke-width="2.2"/>
-      <!-- Main matte-white camera body -->
-      <rect x="46" y="42" width="148" height="86" rx="16" fill="#ffffff" stroke="#121212" stroke-width="2.4"/>
-      <!-- Inner recessed faceplate -->
-      <rect x="54" y="50" width="132" height="70" rx="11" fill="#fdfaf4" stroke="#121212" stroke-width="1.6"/>
-      <!-- Smart viewfinder / flash pill -->
-      <rect x="64" y="58" width="24" height="12" rx="6" fill="#121212"/>
-      <circle cx="71" cy="64" r="2.8" fill="#ffd21f"/>
-      <!-- Status LED -->
-      <circle cx="172" cy="62" r="4" fill="#ffd21f" stroke="#121212" stroke-width="1.6"/>
-      <!-- Camera lens housing -->
-      <circle cx="124" cy="86" r="28" fill="#eceae4" stroke="#121212" stroke-width="2.4"/>
-      <circle cx="124" cy="86" r="20" fill="#2e2e2c" stroke="#121212" stroke-width="2"/>
-      <circle cx="124" cy="86" r="10" fill="#121212"/>
-      <circle cx="119" cy="81" r="3.2" fill="#ffffff" fill-opacity="0.85"/>
-      <!-- AI detection corner brackets -->
-      <path d="M98 66v-6h6M150 66v-6h-6M98 106v6h6M150 106v6h-6" stroke="#ffd21f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- AI chip badge -->
-      <rect x="62" y="96" width="26" height="15" rx="7.5" fill="#121212"/>
-      <text x="75" y="106.5" text-anchor="middle" fill="#ffd21f" font-family="Noto Sans Display" font-weight="800" font-size="9">AI</text>
-    </svg>`
   }
 ];
 
@@ -1331,9 +1301,9 @@ function renderGrid(cat = 'all') {
   pgrid.innerHTML = list.map(b => `
     <article class="pcard">
       <a href="${b.guideUrl}" class="pcard-art">
-        <div class="pcard-thumb" data-thumb-id="${b.id}">
+        <div class="pcard-thumb">
           <span class="pcard-status ${b.live ? 'live' : ''}">${b.status}</span>
-          ${b.svg}
+          <img class="pcard-preview" src="../art/${b.id}.webp" width="840" height="540" loading="lazy" alt="${b.name} build" />
         </div>
       </a>
       <div class="pcard-text">
@@ -1385,6 +1355,5 @@ if (catTabsEl) {
 renderGrid('all');
 
 </script>
-<script type="module" src="./card-previews.js"></script>
 </body>
 </html>

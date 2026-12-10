@@ -1,62 +1,68 @@
 import * as THREE from 'three';
 import {
-  PAL, stylePart, ICONS,
-  createBattery9V, createPiezoBuzzer, createDupontMate,
-  createFlexRimClamp, createWaterBucket, createMdfWaterAlarmDock
-} from '../engine/parts.js?v=5';
+  PAL, ICONS,
+  createWaterBucket, createWaterAlarmSaddle
+} from '../engine/parts.js?v=46';
 import { createWire, createCurrentPulses } from '../engine/wires.js?v=3';
 import { easeOut } from '../engine/viewer.js';
 
 const LOUPE = {
-  dockPads: `
-    <rect x="-54" y="14" width="108" height="16" rx="2.5" fill="#f7f1df" stroke="#121212" stroke-width="2"/>
-    <rect x="-36" y="4" width="22" height="10" rx="1.5" fill="#ffffff" stroke="#121212" stroke-width="1.8"/>
-    <rect x="14" y="4" width="22" height="10" rx="1.5" fill="#ffffff" stroke="#121212" stroke-width="1.8"/>
-    <path d="M-25 -32v24m-6-6 6 6 6-6" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M25 -32v24m-6-6 6 6 6-6" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11.5">2× FOAM PADS</text>
+  elevator: `
+    <rect x="-36" y="-40" width="72" height="64" rx="6" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+    <rect x="-22" y="-28" width="44" height="44" rx="2" fill="#f5f4f0" stroke="#121212" stroke-width="1.6"/>
+    <rect x="-5" y="-34" width="10" height="64" rx="2" fill="#2e2e2c" stroke="#121212" stroke-width="1.6"/>
+    <rect x="-15" y="-12" width="30" height="14" rx="2" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
+    <rect x="-15" y="-7" width="30" height="3.5" fill="#ffd21f"/>
+    <circle cx="0" cy="34" r="9" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
+    <circle cx="0" cy="34" r="3" fill="#ffd21f"/>
+    <text x="0" y="56" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">SNAP C-CLIP BEARINGS</text>
   `,
-  dockSides: `
-    <rect x="-54" y="18" width="108" height="14" rx="2.5" fill="#f7f1df" stroke="#121212" stroke-width="2"/>
-    <rect x="-44" y="-14" width="12" height="32" rx="1.5" fill="#f7f1df" stroke="#121212" stroke-width="2"/>
-    <rect x="32" y="-14" width="12" height="32" rx="1.5" fill="#f7f1df" stroke="#121212" stroke-width="2"/>
-    <path d="M-38 -42v22m-5-5 5 5 5-5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M38 -42v22m-5-5 5 5 5-5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">WIRE GAP LEFT</text>
+  telescoping: `
+    <rect x="-52" y="-12" width="48" height="36" rx="4" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+    <rect x="4" y="-12" width="48" height="36" rx="4" fill="#f5f4f0" stroke="#121212" stroke-width="2"/>
+    <rect x="-16" y="-4" width="36" height="14" rx="2" fill="#2e2e2c" stroke="#121212" stroke-width="1.6"/>
+    <circle cx="-38" cy="3" r="10" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
+    <circle cx="-38" cy="3" r="3.2" fill="#ffd21f"/>
+    <path d="M-24 -32h48m-7-6 7 6-7 6" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">SLIDE JAWS + M10 SCREW</text>
   `,
-  pcb: `
-    <rect x="-48" y="10" width="96" height="16" rx="2" fill="#dbeafe" stroke="#121212" stroke-width="2"/>
-    <path d="M-26 10 v-16 a10 10 0 0 1 20 0 v16Z" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
-    <circle cx="20" cy="-10" r="9" fill="#ef4444" stroke="#121212" stroke-width="1.8"/>
-    <line x1="20" y1="-1" x2="20" y2="10" stroke="#121212" stroke-width="2"/>
-    <text x="0" y="48" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11.5">BC547 + RED LED</text>
+  wires: `
+    <circle cx="24" cy="-14" r="16" fill="#ffd21f" stroke="#121212" stroke-width="1.8"/>
+    <circle cx="24" cy="-14" r="12" fill="#2e2e2c" stroke="#121212" stroke-width="1.6"/>
+    <path d="M10 -14 H-26 V26" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 -6 H-16 V26" fill="none" stroke="#c94a38" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-34" y="4" width="26" height="12" rx="2" fill="#2e2e2c" stroke="#121212" stroke-width="1.6"/>
+    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">Ø23 BUZZER + 2 PROBES</text>
   `,
-  dockDeck: `
-    <rect x="-54" y="14" width="108" height="16" rx="2.5" fill="#f7f1df" stroke="#121212" stroke-width="2"/>
-    <rect x="-36" y="-8" width="24" height="22" rx="2" fill="#f2efe7" stroke="#121212" stroke-width="1.8"/>
-    <circle cx="24" cy="4" r="10" fill="#ffffff" stroke="#121212" stroke-width="1.8"/>
-    <rect x="-54" y="-26" width="108" height="10" rx="2" fill="#f7f1df" stroke="#121212" stroke-width="2"/>
+  battery: `
+    <rect x="-26" y="-22" width="52" height="58" rx="4" fill="#ffffff" stroke="#121212" stroke-width="2"/>
+    <rect x="-16" y="-12" width="32" height="42" rx="2" fill="#f5f1e8" stroke="#121212" stroke-width="1.8"/>
+    <rect x="-13" y="-24" width="26" height="10" rx="1.5" fill="#2e2e2c" stroke="#121212" stroke-width="1.6"/>
     <path d="M0 -48v16m-6-6 6 6 6-6" fill="none" stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="52" text-anchor="middle" fill="#52514d" font-family="Noto Sans" font-weight="600" font-size="11">Snap perforated deck</text>
+    <text x="0" y="54" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">9V DRY OUTER CRADLE</text>
   `,
-  probes: `
-    <rect x="-38" y="-22" width="76" height="18" rx="4" fill="#ffd21f" stroke="#121212" stroke-width="2"/>
-    <line x1="-14" y1="-4" x2="-14" y2="34" stroke="#121212" stroke-width="3.5" stroke-linecap="round"/>
-    <line x1="14" y1="-4" x2="14" y2="34" stroke="#121212" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M-14 -44v16m-5-5 5 5 5-5" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M14 -44v16m-5-5 5 5 5-5" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="54" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11.5">BOTH TIPS LEVEL</text>
+  clampRim: `
+    <rect x="-6" y="-4" width="12" height="44" rx="2" fill="#e5e2da" stroke="#121212" stroke-width="2"/>
+    <path d="M-38 -14 h76 v36 h-22 v-22 h-32 v22 h-22 Z" fill="#ffffff" stroke="#121212" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="-44" cy="-4" r="9" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
+    <circle cx="-44" cy="-4" r="3" fill="#ffd21f"/>
+    <text x="0" y="54" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">CLAMPS 1.5–20 MM RIM</text>
   `,
-  clipRim: `
-    <rect x="-8" y="-2" width="16" height="44" rx="2" fill="#e5e2da" stroke="#121212" stroke-width="2"/>
-    <path d="M-26 -14 h52 v34 h-12 v-22 h-28 v18 h-12 Z" fill="#ffd21f" stroke="#121212" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M0 -44v22m-6-6 6 6 6-6" fill="none" stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="56" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">GRIPS 2–12 MM RIM</text>
+  dialDepth: `
+    <rect x="-4" y="-38" width="8" height="58" fill="#2e2e2c" stroke="#121212" stroke-width="1.5"/>
+    <rect x="-16" y="-18" width="32" height="12" rx="2" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
+    <line x1="-8" y1="-6" x2="-8" y2="12" stroke="#dc955b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="8" y1="-6" x2="8" y2="12" stroke="#dc955b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="28" r="11" fill="#2e2e2c" stroke="#121212" stroke-width="2"/>
+    <circle cx="0" cy="28" r="3.5" fill="#ffd21f"/>
+    <path d="M26 -24v24m-5-5 5 5 5-5" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="0" y="54" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">45 MM DEPTH TRAVEL</text>
   `,
   waterTouch: `
     <rect x="-52" y="8" width="104" height="28" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.8"/>
-    <line x1="-16" y1="-26" x2="-16" y2="16" stroke="#121212" stroke-width="3.2" stroke-linecap="round"/>
-    <line x1="16" y1="-26" x2="16" y2="16" stroke="#121212" stroke-width="3.2" stroke-linecap="round"/>
+    <rect x="-24" y="-22" width="48" height="12" rx="2" fill="#2e2e2c" stroke="#121212" stroke-width="1.8"/>
+    <line x1="-12" y1="-10" x2="-12" y2="18" stroke="#dc955b" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="12" y1="-10" x2="12" y2="18" stroke="#dc955b" stroke-width="3.2" stroke-linecap="round"/>
     <path d="M0 32v-20m-6 6 6-6 6 6" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="0" y="54" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11.5">WATER CLOSES CIRCUIT</text>
   `
@@ -64,16 +70,16 @@ const LOUPE = {
 
 export default {
   name: 'Water Alarm',
-  subtitle: 'Bucket & tank overflow sensor · Ages 9–12',
+  subtitle: '2-Jaw Clamp + M8 Elevator · Ages 9–12',
   category: 'Home Water Saver · NCERT Conductivity',
-  shortDesc: 'Bucket & tank overflow sensor',
+  shortDesc: 'Telescoping 2-jaw overflow alarm',
   time: '20 min',
   age: '9–12 yrs',
   level: 'Easy',
   levelDots: 2,
   price: '₹449',
-  kitImage: 'packaging-02-concept-a.jpg?v=2',
-  kitImageCaption: 'Bulb 02 · Concept A waterproof matte box · Made in Nagercoil, TN',
+  kitImage: 'art/water-alarm.webp',
+  kitImageCaption: 'Bulb 02 · Assembled Water Alarm',
   comicUrl: 'comic-2.html',
   comicLabel: 'Bulb Comic #2',
   youtubeUrl: 'https://www.youtube.com/watch?v=v-VT2_qfCs8',
@@ -81,262 +87,311 @@ export default {
   testClosedLabel: 'OVERFLOW — BEEEEEP!',
   beepFreq: 2600,
   beepType: 'square',
+  beforeYouStart: [
+    { icon: '💧', html: '<b>Zero MDF dock, zero soldering!</b> Everything clips straight onto your bucket or tank rim.' },
+    { icon: '🔩', html: '<b>Telescoping 2-Jaw Saddle</b> + <b>M8 Probe Elevator</b> assembled in <b>7 steps</b>.' },
+    { icon: '📖', html: 'Optional: read <b>Bulb Comics #2</b> first to see how tap water conducts electricity.' }
+  ],
   kitIncludes: [
-    '4-piece laser-cut perforated MDF Alarm Dock + 2× foam mounting pads',
-    'Bulb-Yellow 3D-printed Flex-Jaw Rim Clamp + 2× stainless steel probe rods',
-    'BC547 transistor amplifier strip + 1 kΩ / 470 Ω resistors + 5 mm Red Alert LED',
-    'QC-tested 9V battery, snap cap, active piezo buzzer & probe jumper leads'
+    '3D-printed Warm-White Jaw 1 (Dry 9V + Ø23 mm Buzzer) &amp; Jaw 2 (Long-Arm Inner Jaw)',
+    'Captive Braun M10×2.5 Rim Screw (clamps 1.5–20 mm rims with zero exposed threads)',
+    'Vertical M8×2.0 Elevator Leadscrew + Slim 2-Wire Probe Carriage (~45 mm depth travel)',
+    'Ø23 mm eared active piezo buzzer, 9V battery and snap cap, and two probe wires',
+    'XF-25 mini breadboard and 2 mm clear acrylic cover'
   ],
 
   buildScene(scene) {
     const root = new THREE.Group();
-    root.position.set(-0.35, 0, 0);
+    root.position.set(0, 0, 0);
     scene.add(root);
 
-    const H = 0.06;
-    const bucket = createWaterBucket({ position: [-1.25, 0, 0], radius: 1.28, height: 1.80 });
-    const clamp  = createFlexRimClamp({ position: bucket.rimClipPos });
-    const dock   = createMdfWaterAlarmDock({ position: [2.35, 0, 0] });
-    const bat    = createBattery9V({ position: dock.batPos, rotationY: 0 });
-    const buz    = createPiezoBuzzer({ position: dock.buzPos });
+    const bucket = createWaterBucket({ position: [-0.45, 0, 0], radius: 1.28, height: 2.16 });
+    const RIM_POS = new THREE.Vector3(...bucket.rimClipPos);
+    RIM_POS.x += 0.08;
+    const saddle = createWaterAlarmSaddle({ position: RIM_POS.toArray() });
 
-    // Universal OST Plug-and-Play Dupont Connector Pair between Rim Clamp & MDF Alarm Dock!
-    const mateDockA  = createDupontMate(); mateDockA.position.set(dock.wireInA.x - 0.16, dock.wireInA.y, dock.wireInA.z);
-    const mateDockB  = createDupontMate(); mateDockB.position.set(dock.wireInB.x - 0.16, dock.wireInB.y, dock.wireInB.z);
-    const mateProbeA = createDupontMate(); mateProbeA.position.set(dock.wireInA.x - 0.36, dock.wireInA.y, dock.wireInA.z);
-    const mateProbeB = createDupontMate(); mateProbeB.position.set(dock.wireInB.x - 0.36, dock.wireInB.y, dock.wireInB.z);
+    // Current-pulse path across top trough & down to water probes during Field Test
+    const pTop = new THREE.Vector3(bucket.rimClipPos[0] + 0.36, bucket.rimClipPos[1] + 0.28, 0);
+    const pMid = new THREE.Vector3(bucket.rimClipPos[0] - 0.36, bucket.rimClipPos[1] + 0.28, 0);
+    const pTip = new THREE.Vector3(bucket.rimClipPos[0] - 0.42, bucket.rimClipPos[1] - 0.88, 0);
+    const wPulse1 = createWire(pTop, new THREE.Vector3(-0.2, 0.04, 0), new THREE.Vector3(0.2, 0.04, 0), pMid, PAL.wirePos);
+    const wPulse2 = createWire(pMid, new THREE.Vector3(-0.04, -0.35, 0), new THREE.Vector3(-0.04, 0.35, 0), pTip, PAL.wireSig);
+    wPulse1.group.visible = false;
+    wPulse2.group.visible = false;
 
-    const plugA = new THREE.Vector3(dock.wireInA.x - 0.42, dock.wireInA.y, dock.wireInA.z);
-    const plugB = new THREE.Vector3(dock.wireInB.x - 0.42, dock.wireInB.y, dock.wireInB.z);
+    const pulseGroup = new THREE.Group();
+    const pulses = createCurrentPulses([wPulse1, wPulse2], pulseGroup);
 
-    const pw1 = createWire(clamp.ports.probeA, new THREE.Vector3(0.45, 0.14, -0.05), new THREE.Vector3(-0.45, 0.12, -0.05), plugA, PAL.wireSig);
-    const pw2 = createWire(clamp.ports.probeB, new THREE.Vector3(0.45, 0.08,  0.05), new THREE.Vector3(-0.45, 0.08,  0.05), plugB, PAL.wirePos);
-    const wDockA = createWire(new THREE.Vector3(dock.wireInA.x - 0.10, dock.wireInA.y, dock.wireInA.z), new THREE.Vector3(0.10, 0.02, 0), new THREE.Vector3(-0.10, 0.02, 0), dock.wireInA, PAL.wireSig);
-    const wDockB = createWire(new THREE.Vector3(dock.wireInB.x - 0.10, dock.wireInB.y, dock.wireInB.z), new THREE.Vector3(0.10, 0.02, 0), new THREE.Vector3(-0.10, 0.02, 0), dock.wireInB, PAL.wirePos);
-    const wBatBuz = createWire(bat.ports.plus, new THREE.Vector3(0.45, 0.25, 0.20), new THREE.Vector3(0.45, 0.25, -0.15), buz.ports.plus, PAL.wirePos);
+    root.add(bucket.group, saddle.group, ...saddle.soundRings, pulseGroup);
 
-    const dockWiresGroup = new THREE.Group();
-    dockWiresGroup.add(wBatBuz.group, wDockA.group, wDockB.group, mateDockA, mateDockB);
-    const probeWiresGroup = new THREE.Group();
-    probeWiresGroup.add(pw1.group, pw2.group, mateProbeA, mateProbeB);
+    const BENCH_POS = new THREE.Vector3(0.15, 1.56, 0);
+    const RIM_SCREW_Y = 8.0 / 48;
+    const ELEV_X = -8.2 / 48;
 
-    const elecGroup = new THREE.Group();
-    elecGroup.add(dock.group, bat.group, buz.group, dockWiresGroup, ...buz.soundRings);
-    const pulses = createCurrentPulses([pw1, pw2, wBatBuz], root);
-
-    root.add(bucket.group, clamp.group, elecGroup, probeWiresGroup);
-
-    const resetDockFull = () => {
-      elecGroup.visible = true; elecGroup.position.set(0, 0, 0);
-      dock.group.visible = true;
-      dock.base.visible = true; dock.base.position.y = H / 2;
-      dock.foamPads.visible = true; dock.foamPads.position.y = 0;
-      dock.sides.visible = true; dock.sides.position.y = 0;
-      dock.pcbGroup.visible = true; dock.pcbGroup.position.y = 0;
-      dock.topDeck.visible = true; dock.topDeck.position.y = 0;
-      bat.group.visible = true; bat.group.position.y = dock.batPos[1];
-      buz.group.visible = true; buz.group.position.y = dock.buzPos[1];
-      dockWiresGroup.visible = true; dockWiresGroup.position.y = 0;
+    const resetSaddleFull = (pos = RIM_POS, jawGap = 0.26, depth01 = 0.24) => {
+      saddle.group.visible = true;
+      saddle.group.position.copy(pos);
+      saddle.jaw1Group.visible = true; saddle.jaw1Group.position.set(0, 0, 0);
+      saddle.jaw2Group.visible = true; saddle.jaw2Group.position.set(-jawGap, 0, 0);
+      saddle.rimScrewGroup.visible = true; saddle.rimScrewGroup.position.set(0, RIM_SCREW_Y, 0); saddle.rimScrewGroup.rotation.x = 0;
+      saddle.elevAssembly.visible = true; saddle.elevAssembly.position.set(0, 0, 0);
+      saddle.elevScrewGroup.visible = true; saddle.elevScrewGroup.position.set(ELEV_X, 0, 0);
+      saddle.carriageGroup.visible = true;
+      saddle.probeTipsGroup.visible = true;
+      saddle.sensorWiresGroup.visible = true;
+      saddle.sensorWiresGroup.position.y = 0;
+      saddle.breadboard.visible = true; saddle.breadboard.position.copy(saddle.boardRestPos);
+      saddle.acrylicCover.visible = true; saddle.acrylicCover.position.copy(saddle.coverRestPos);
+      saddle.buzzerGroup.visible = true; saddle.buzzerGroup.position.copy(saddle.buzRestPos);
+      saddle.batteryGroup.visible = true; saddle.batteryGroup.position.copy(saddle.batRestPos);
+      saddle.setCarriageDepth(depth01);
     };
 
     return {
       root,
-      clickableMesh: bucket.clickableMesh,
+      clickableMesh: bucket.hitMesh,
       hoverables: [
-        { letter: 'A', name: '4-piece MDF Alarm Dock', objects: [dock.group] },
-        { letter: 'B', name: '9V Battery + snap cap',  objects: [bat.group] },
-        { letter: 'C', name: 'Active piezo buzzer',    objects: [buz.group] },
-        { letter: 'D', name: 'BC547 + Red Alert LED',  objects: [dock.pcbGroup] },
-        { letter: 'E', name: 'Flex-Jaw Rim Clamp',     objects: [clamp.body] },
-        { letter: 'F', name: 'Stainless steel probes', objects: [clamp.probes] },
-        { letter: 'G', name: 'Water bucket / tank',    objects: [bucket.group] },
+        { letter: 'A', name: 'Jaw 1 · Dry 9V & Buzzer shell',    objects: [saddle.jaw1Group] },
+        { letter: 'B', name: 'Jaw 2 · Long-Arm Inner Jaw',   objects: [saddle.jaw2Group] },
+        { letter: 'C', name: 'Captive Braun M10 Rim Screw',       objects: [saddle.rimScrewGroup] },
+        { letter: 'D', name: 'Vertical M8 Elevator Leadscrew',    objects: [saddle.elevScrewGroup] },
+        { letter: 'E', name: 'Slim 2-Wire Probe Carriage',        objects: [saddle.carriageGroup] },
+        { letter: 'F', name: 'Ø23 mm Active Piezo Buzzer',        objects: [saddle.buzzerGroup] },
+        { letter: 'G', name: '9V Battery + Snap Cap',             objects: [saddle.batteryGroup] },
+        { letter: 'I', name: 'XF-25 mini breadboard',             objects: [saddle.breadboard] },
+        { letter: 'J', name: '2 mm clear acrylic cover',          objects: [saddle.acrylicCover] },
+        { letter: 'H', name: 'Water bucket / tank',               objects: [bucket.group] },
       ],
       onFrame({ isLast, testAmount, elapsed }) {
-        const alarm = isLast && testAmount > 0.72;
+        const alarm = isLast && testAmount > 0.56;
         pulses.update(alarm, elapsed);
-        dock.ledMat.color.setHex(alarm ? 0xff2a2a : 0x991b1b);
-        dock.ledGlow.material.opacity = alarm ? (0.45 + Math.sin(elapsed * 22) * 0.35) : 0;
         if (alarm) {
-          buz.group.position.x = buz.baseX + Math.sin(elapsed * 75) * 0.02;
-          buz.soundRings.forEach((r, i) => {
-            const u = (elapsed * 2.0 + i * 0.33) % 1;
-            r.scale.setScalar(1 + u * 3.2);
-            r.position.y = dock.deckH + 0.14 + u * 0.6;
+          saddle.buzzerGroup.position.x = saddle.buzRestPos.x + Math.sin(elapsed * 82) * 0.018;
+          saddle.soundRings.forEach((r, i) => {
+            const u = (elapsed * 2.1 + i * 0.33) % 1;
+            r.visible = true;
+            r.scale.setScalar(1 + u * 3.4);
+            r.position.set(
+              saddle.group.position.x + saddle.buzRestPos.x,
+              saddle.group.position.y + saddle.buzRestPos.y + u * 0.58,
+              saddle.group.position.z
+            );
             r.material.opacity = (1 - u) * 0.65;
           });
         } else {
-          buz.group.position.x = buz.baseX;
-          buz.soundRings.forEach(r => { r.material.opacity = 0; });
+          saddle.soundRings.forEach(r => { r.visible = false; r.material.opacity = 0; });
         }
       },
       steps: [
         {
-          num: 'intro', eyebrow: 'Overview', time: '20 min', title: 'WATER ALARM', desc: 'Completed Bucket & Tank Overflow Alarm.',
+          num: 'intro', eyebrow: 'Overview', time: '20 min', title: 'Water Alarm', desc: 'Telescoping 2-Jaw Water Overflow Alarm with M8 Probe Elevator.',
           hw: null, loupe: null, tab: 'intro',
-          cam: [8.2, 6.0, 8.4], target: [0.55, 0.85, 0], zoom: 0.96, need: [],
+          cam: [7.6, 5.4, 7.8], target: [-0.05, 1.05, 0], zoom: 1.04, need: [],
           apply: () => {
-            resetDockFull();
-            bucket.group.visible = true; bucket.setLevel(0.75);
-            clamp.group.visible = true; clamp.group.position.set(...bucket.rimClipPos); clamp.probes.position.y = 0;
-            probeWiresGroup.visible = true;
+            bucket.group.visible = true; bucket.setLevel(0.45);
+            resetSaddleFull(RIM_POS, 0.24, 0.24);
           }
         },
         {
           num: '0', eyebrow: 'Parts overview', time: '20 min build', title: 'Check the parts',
-          desc: 'Everything included in the kit—no soldering or glue gun needed. (Use any household bucket or mug in Step 6.)',
+          desc: 'Everything included in the kit—clamps onto any 1.5–20 mm bucket or tank rim without drilling.',
           hw: null, loupe: null, tab: 'parts',
-          cam: [7.4, 5.8, 7.6], target: [1.45, 0.65, 0], zoom: 1.04,
+          cam: [6.8, 4.8, 7.2], target: [0.15, 1.15, 0], zoom: 1.16,
           need: [
-            { ico: ICONS.dock,  name: 'MDF Alarm Dock',       sub: '4 snap-fit pieces · perforated', qty: '1×' },
-            { ico: ICONS.foam,  name: 'Foam mounting pads',   sub: '15 × 15 mm · battery + buzzer',  qty: '2×' },
-            { ico: ICONS.clamp, name: 'Flex-Jaw Rim Clamp',   sub: 'Bulb-Yellow · grips 2–12 mm rim', qty: '1×' },
-            { ico: ICONS.probe, name: 'Stainless probe rods', sub: 'SS304 · water level sensors',    qty: '2×' },
-            { ico: ICONS.bat,   name: '9V battery + buzzer',  sub: 'With BC547 + Red LED strip',     qty: '1×' },
+            { ico: ICONS.clamp,  name: 'Jaw 1 & Jaw 2 (White)',    sub: 'Dry outer + long-arm inner jaw', qty: '2×' },
+            { ico: ICONS.screw,  name: 'Braun M10 & M8 screws',    sub: 'Rim clamp + depth elevator',  qty: '2×' },
+            { ico: ICONS.probe,  name: '2-Wire carriage + leads',  sub: '~45 mm vertical travel',      qty: '1×' },
+            { ico: ICONS.buz,    name: 'Ø23 mm Active buzzer',     sub: 'Seats in the outer jaw',           qty: '1×' },
+            { ico: ICONS.bat,    name: '9V Battery + snap cap',    sub: 'Lower compartment',            qty: '1×' },
+            { ico: ICONS.board,  name: 'XF-25 mini breadboard',    sub: 'Center pocket', qty: '1×' },
+            { ico: ICONS.acrylic, name: '2 mm acrylic cover',       sub: 'Slides into the front rails', qty: '1×' },
           ],
           apply: () => {
-            resetDockFull();
-            dock.topDeck.position.y = 0.58;
             bucket.group.visible = false;
-            clamp.group.visible = true; clamp.group.position.set(0.35, 0.65, 0); clamp.probes.position.y = 0;
-            probeWiresGroup.visible = false;
+            resetSaddleFull(BENCH_POS, 0.78, 0.45);
+            saddle.rimScrewGroup.position.x = -0.45;
+            saddle.elevAssembly.position.x = -0.58;
+            saddle.buzzerGroup.position.x += 0.55;
+            saddle.breadboard.position.x += 0.55;
+            saddle.acrylicCover.position.x += 1.15;
+            saddle.batteryGroup.position.x = saddle.batRestPos.x + 0.55;
           }
         },
         {
-          num: '1', eyebrow: 'Step 1 of 7', time: '18 min left', title: 'Place dock base & foam pads',
-          desc: 'Set the 3 mm MDF dock base flat on your table and stick the 2 double-sided foam pads onto the engraved battery & buzzer targets.',
-          hw: { ico: ICONS.foam, qty: '2×' },
-          loupe: { art: LOUPE.dockPads, anchor: [2.35, 0.12, 0] }, tab: 'build', animSpeed: 0.68,
-          cam: [6.4, 5.2, 6.6], target: [2.0, 0.25, 0], zoom: 1.24,
+          num: '1', eyebrow: 'Step 1 of 7', time: '14 min left', title: 'Snap in the M8 probe elevator',
+          desc: 'Thread the slim 2-wire carriage halfway onto the vertical M8 leadscrew, then press both ends straight into Jaw 2\'s twin C-clip snap-in bearings from the front until they click!',
+          hw: { ico: ICONS.screw, qty: '1×' },
+          loupe: { art: LOUPE.elevator, anchor: [-0.05, 0.95, 0] }, tab: 'build', animSpeed: 0.68,
+          cam: [-5.8, 3.6, 5.8], target: [-0.05, 0.95, 0], zoom: 1.32,
           need: [
-            { ico: ICONS.dock, name: 'Dock base plate',    sub: '3 mm laser-cut MDF',           qty: '1×' },
-            { ico: ICONS.foam, name: 'Foam mounting pads', sub: '15 × 15 mm · battery + buzzer', qty: '2×' },
+            { ico: ICONS.clamp, name: 'Jaw 2 · Long-Arm Inner Jaw', sub: 'Twin C-clip bearings',       qty: '1×' },
+            { ico: ICONS.screw, name: 'M8 Elevator + Carriage',  sub: 'Clicks straight in from side', qty: '1×' },
           ],
           apply: (t) => {
-            bucket.group.visible = false; clamp.group.visible = false; probeWiresGroup.visible = false;
-            elecGroup.visible = true; dock.group.visible = true;
+            bucket.group.visible = false;
+            saddle.group.visible = true;
+            saddle.group.position.copy(BENCH_POS);
+            saddle.jaw1Group.visible = false;
+            saddle.buzzerGroup.visible = false;
+            saddle.batteryGroup.visible = false;
+            saddle.acrylicCover.visible = false;
+            saddle.breadboard.visible = false;
+            saddle.rimScrewGroup.visible = false;
+            saddle.sensorWiresGroup.visible = false;
+            saddle.probeTipsGroup.visible = false;
+
+            saddle.jaw2Group.visible = true;
+            saddle.jaw2Group.position.set(0, 0, 0);
+
+            // Phase 1: Carriage threads onto vertical M8 screw; Phase 2: Entire assembly clicks into Jaw 2's C-clips!
             const p1 = easeOut(t / 0.48);
-            dock.base.visible = true; dock.base.position.y = H / 2 + 0.9 * (1 - p1);
-            const p2 = easeOut((t - 0.42) / 0.58);
-            dock.foamPads.visible = t >= 0.42; dock.foamPads.position.y = 0.85 * (1 - p2);
-            dock.sides.visible = false; dock.pcbGroup.visible = false; dock.topDeck.visible = false;
-            bat.group.visible = false; buz.group.visible = false; dockWiresGroup.visible = false;
+            const p2 = easeOut((t - 0.45) / 0.55);
+            saddle.elevAssembly.visible = true;
+            saddle.elevAssembly.position.set(-0.92 * (1 - p2), 0, 0);
+            saddle.elevScrewGroup.visible = true;
+            saddle.carriageGroup.visible = true;
+            saddle.setCarriageDepth(0.48 * p1);
           }
         },
         {
-          num: '2', eyebrow: 'Step 2 of 7', time: '15 min left', title: 'Attach the 2 side walls',
-          desc: 'Snap both vertical MDF side supports into the base slots. Make sure the left wall with the bottom wire-exit gap faces toward your bucket.',
-          hw: { ico: ICONS.dock, qty: '2×' },
-          loupe: { art: LOUPE.dockSides, anchor: [1.75, 0.30, 0] }, tab: 'build',
-          cam: [6.4, 5.2, 6.6], target: [2.0, 0.32, 0], zoom: 1.24,
-          need: [{ ico: ICONS.dock, name: 'Left & right side walls', sub: 'Wire gap on the left', qty: '2×' }],
+          num: '2', eyebrow: 'Step 2 of 7', time: '12 min left', title: 'Slide Jaw 2 onto Jaw 1 & add screw',
+          desc: 'Slide Jaw 2\'s upper dovetail sleeve horizontally onto Jaw 1\'s core tongue, then drop the captive horizontal Braun M10 rim screw into the U-collar and thread it in.',
+          hw: { ico: ICONS.clamp, qty: '2×' },
+          loupe: { art: LOUPE.telescoping, anchor: [-0.10, 1.70, 0] }, tab: 'build', animSpeed: 0.68,
+          cam: [6.2, 4.4, 6.6], target: [0.05, 1.15, 0], zoom: 1.24,
+          need: [
+            { ico: ICONS.clamp, name: 'Jaw 1 · Dry Outer Shell', sub: 'Dovetail core tongue',     qty: '1×' },
+            { ico: ICONS.screw, name: 'Braun M10 Rim Screw',     sub: 'Captive neck in U-collar', qty: '1×' },
+          ],
           apply: (t) => {
-            const e = easeOut(t);
-            bucket.group.visible = false; clamp.group.visible = false; probeWiresGroup.visible = false;
-            elecGroup.visible = true; dock.group.visible = true;
-            dock.base.visible = true; dock.base.position.y = H / 2;
-            dock.foamPads.visible = true; dock.foamPads.position.y = 0;
-            dock.sides.visible = true; dock.sides.position.y = 1.05 * (1 - e);
-            dock.pcbGroup.visible = false; dock.topDeck.visible = false;
-            bat.group.visible = false; buz.group.visible = false; dockWiresGroup.visible = false;
+            bucket.group.visible = false;
+            saddle.group.visible = true;
+            saddle.group.position.copy(BENCH_POS);
+            saddle.jaw1Group.visible = true;
+            saddle.buzzerGroup.visible = false;
+            saddle.batteryGroup.visible = false;
+            saddle.acrylicCover.visible = false;
+            saddle.breadboard.visible = false;
+            saddle.sensorWiresGroup.visible = false;
+            saddle.probeTipsGroup.visible = false;
+            saddle.elevAssembly.visible = true; saddle.elevAssembly.position.set(0, 0, 0);
+            saddle.setCarriageDepth(0.48);
+
+            const p1 = easeOut(t / 0.50);
+            saddle.jaw2Group.visible = true;
+            saddle.jaw2Group.position.set(-1.15 + 0.72 * p1, 0, 0);
+
+            const p2 = easeOut((t - 0.48) / 0.52);
+            saddle.rimScrewGroup.visible = t >= 0.48;
+            saddle.rimScrewGroup.position.set(-0.78 * (1 - p2), RIM_SCREW_Y, 0);
+            saddle.rimScrewGroup.rotation.x = p2 * Math.PI * 3;
           }
         },
         {
-          num: '3', eyebrow: 'Step 3 of 7', time: '12 min left', title: 'Seat BC547 circuit & Red LED',
-          desc: 'Place the mini BC547 transistor amplifier strip at the front edge of the dock base so the 5 mm Red Alert LED points straight up.',
-          hw: { ico: ICONS.wire, qty: '1×' },
-          loupe: { art: LOUPE.pcb, anchor: [2.35, 0.25, 0.90] }, tab: 'build',
-          cam: [6.4, 5.2, 6.6], target: [2.0, 0.36, 0.2], zoom: 1.24,
-          need: [{ ico: ICONS.wire, name: 'BC547 + Red LED strip', sub: 'Amplifies tiny water current', qty: '1×' }],
+          num: '3', eyebrow: 'Step 3 of 7', time: '9 min left', title: 'Fit the buzzer and route the probes',
+          desc: 'Seat the 23 mm buzzer in the upper compartment and the XF-25 breadboard in the center pocket. Route the two sensor wires through the top slots and down to the probe carriage.',
+          hw: { ico: ICONS.buz, qty: '1×' },
+          loupe: { art: LOUPE.wires, anchor: [0.25, 1.75, 0] }, tab: 'build', animSpeed: 0.68,
+          cam: [6.2, 4.8, 6.6], target: [0.05, 1.25, 0], zoom: 1.26,
+          need: [
+            { ico: ICONS.buz,   name: 'Ø23 mm Active buzzer', sub: 'Fit into the upper compartment',          qty: '1×' },
+            { ico: ICONS.board, name: 'XF-25 mini breadboard', sub: 'Fit into the center pocket', qty: '1×' },
+            { ico: ICONS.probe, name: '2× Sensor probe wires', sub: 'Through trough & carriage',  qty: '2×' },
+          ],
           apply: (t) => {
-            const e = easeOut(t);
-            bucket.group.visible = false; clamp.group.visible = false; probeWiresGroup.visible = false;
-            elecGroup.visible = true; dock.group.visible = true;
-            dock.base.visible = true; dock.base.position.y = H / 2;
-            dock.foamPads.visible = true; dock.foamPads.position.y = 0;
-            dock.sides.visible = true; dock.sides.position.y = 0;
-            dock.pcbGroup.visible = true; dock.pcbGroup.position.y = 0.95 * (1 - e);
-            dock.topDeck.visible = false;
-            bat.group.visible = false; buz.group.visible = false; dockWiresGroup.visible = false;
+            bucket.group.visible = false;
+            saddle.group.visible = true;
+            saddle.group.position.copy(BENCH_POS);
+            saddle.jaw1Group.visible = true;
+            saddle.jaw2Group.visible = true; saddle.jaw2Group.position.set(-0.43, 0, 0);
+            saddle.rimScrewGroup.visible = true; saddle.rimScrewGroup.position.set(0, RIM_SCREW_Y, 0);
+            saddle.elevAssembly.visible = true; saddle.elevAssembly.position.set(0, 0, 0);
+            saddle.setCarriageDepth(0.48);
+            saddle.batteryGroup.visible = false;
+            saddle.acrylicCover.visible = false;
+            saddle.breadboard.visible = false;
+
+            const p1 = easeOut(t / 0.50);
+            saddle.buzzerGroup.visible = true;
+            saddle.buzzerGroup.position.copy(saddle.buzRestPos);
+            saddle.buzzerGroup.position.x += 0.90 * (1 - p1);
+            saddle.breadboard.visible = true;
+            saddle.breadboard.position.copy(saddle.boardRestPos);
+            saddle.breadboard.position.x += 0.65 * (1 - p1);
+
+            const p2 = easeOut((t - 0.45) / 0.55);
+            saddle.sensorWiresGroup.visible = t >= 0.45;
+            saddle.sensorWiresGroup.position.y = 0.65 * (1 - p2);
+            saddle.probeTipsGroup.visible = t >= 0.58;
           }
         },
         {
-          num: '4', eyebrow: 'Step 4 of 7', time: '8 min left', title: 'Seat wired parts & snap top deck',
-          desc: 'Press the pre-wired 9V battery and piezo buzzer onto the two foam pads, then snap the perforated speaker-grille top layer over them (LED peeking through the front hole).',
+          num: '4', eyebrow: 'Step 4 of 7', time: '7 min left', title: 'Install the battery and clear cover',
+          desc: 'Snap the connector onto the 9V battery and seat it in the lower bay. Slide the clear acrylic cover down into the front rails until it reaches the bottom stop.',
           hw: { ico: ICONS.bat, qty: '1×' },
-          loupe: { art: LOUPE.dockDeck, anchor: [2.35, 0.58, 0] }, tab: 'build', animSpeed: 0.68,
-          cam: [6.8, 5.4, 7.0], target: [2.0, 0.48, 0], zoom: 1.18,
+          loupe: { art: LOUPE.battery, anchor: [0.32, 0.45, 0] }, tab: 'build',
+          cam: [6.4, 4.4, 6.4], target: [0.15, 1.05, 0], zoom: 1.24,
           need: [
-            { ico: ICONS.bat,  name: 'Wired 9V battery + buzzer', sub: 'Press onto foam pads', qty: '1×' },
-            { ico: ICONS.dock, name: 'Perforated top layer',      sub: 'Grille + LED hole',    qty: '1×' },
-          ],
-          apply: (t) => {
-            bucket.group.visible = false; clamp.group.visible = false; probeWiresGroup.visible = false;
-            elecGroup.visible = true; dock.group.visible = true;
-            dock.base.visible = true; dock.base.position.y = H / 2;
-            dock.foamPads.visible = true; dock.foamPads.position.y = 0;
-            dock.sides.visible = true; dock.sides.position.y = 0;
-            dock.pcbGroup.visible = true; dock.pcbGroup.position.y = 0;
-            const p1 = easeOut(t / 0.48);
-            const dropY = 1.05 * (1 - p1);
-            bat.group.visible = true; bat.group.position.y = dock.batPos[1] + dropY;
-            buz.group.visible = true; buz.group.position.y = dock.buzPos[1] + dropY;
-            dockWiresGroup.visible = true; dockWiresGroup.position.y = dropY;
-            const p2 = easeOut((t - 0.50) / 0.50);
-            dock.topDeck.visible = t >= 0.50; dock.topDeck.position.y = 1.05 * (1 - p2);
-          }
-        },
-        {
-          num: '5', eyebrow: 'Step 5 of 7', time: '5 min left', title: 'Press probes into Flex-Jaw Clamp',
-          desc: 'Push both stainless steel probe rods firmly down through the two vertical tunnels in the Bulb-Yellow Flex-Jaw Clamp until both tips are level.',
-          hw: { ico: ICONS.probe, qty: '2×' },
-          loupe: { art: LOUPE.probes, anchor: [0.25, 0.80, 0] }, tab: 'build',
-          cam: [4.2, 3.6, 5.0], target: [0.0, 0.65, 0], zoom: 2.1,
-          need: [
-            { ico: ICONS.clamp, name: 'Flex-Jaw Rim Clamp',   sub: 'Bulb-Yellow 3D-printed',  qty: '1×' },
-            { ico: ICONS.probe, name: 'Stainless probe rods', sub: 'Press-fit · tips level',   qty: '2×' },
+            { ico: ICONS.bat, name: '9V Battery + snap cap', sub: 'Lower bay', qty: '1×' },
+            { ico: ICONS.acrylic, name: '2 mm clear acrylic cover', sub: 'Front slide-in rails', qty: '1×' },
           ],
           apply: (t) => {
             const e = easeOut(t);
-            elecGroup.visible = false; bucket.group.visible = false; probeWiresGroup.visible = false;
-            clamp.group.visible = true; clamp.group.position.set(0.35, 0.80, 0);
-            clamp.probes.position.y = 0.85 * (1 - e);
+            bucket.group.visible = false;
+            resetSaddleFull(BENCH_POS, 0.43, 0.48);
+            saddle.sensorWiresGroup.position.y = 0;
+            saddle.acrylicCover.position.y += 2.50 * (1 - easeOut((t - 0.42) / 0.58));
+            saddle.batteryGroup.position.set(
+              saddle.batRestPos.x + 0.85 * (1 - e),
+              saddle.batRestPos.y + 0.25 * (1 - e),
+              saddle.batRestPos.z
+            );
           }
         },
         {
-          num: '6', eyebrow: 'Step 6 of 7', time: '2 min left', title: 'Clip clamp onto bucket rim',
-          desc: 'Slide the Bulb-Yellow Flex-Jaw Clamp down onto your bucket or tank rim. Its curved inner flex-arm grips any 2–12 mm rim automatically—keep the Alarm Dock dry on the counter.',
+          num: '5', eyebrow: 'Step 5 of 7', time: '4 min left', title: 'Clamp onto bucket or tank rim',
+          desc: 'Hook the 2-jaw saddle over any 1.5–20 mm bucket or tank rim with the 9V battery safely on the dry outside. Turn the horizontal Braun dial clockwise to pinch the rim tight!',
           hw: { ico: ICONS.clamp, qty: '1×' },
-          loupe: { art: LOUPE.clipRim, anchor: [bucket.rimClipPos[0], bucket.rimClipPos[1], 0] }, tab: 'build',
-          cam: [8.2, 6.0, 8.4], target: [0.55, 0.90, 0], zoom: 0.96,
-          need: [
-            { ico: ICONS.clamp,  name: 'Assembled probe clamp', sub: 'Press down onto rim', qty: '1×' },
-            { ico: ICONS.bucket, name: 'Any bucket or mug',     sub: '2–12 mm rim thickness', qty: '1×' },
-          ],
+          loupe: { art: LOUPE.clampRim, anchor: [0.83, 1.88, 0] }, tab: 'build', animSpeed: 0.68,
+          cam: [7.6, 5.4, 7.8], target: [-0.05, 1.15, 0], zoom: 1.06,
+          need: [{ ico: ICONS.bucket, name: 'Bucket or water tank', sub: 'Fits 1.5–20 mm rims', qty: '1×' }],
+          apply: (t) => {
+            bucket.group.visible = true; bucket.setLevel(0.18);
+            const p1 = easeOut(t / 0.52);
+            const p2 = easeOut((t - 0.50) / 0.50);
+            resetSaddleFull(
+              new THREE.Vector3(RIM_POS.x, RIM_POS.y + 1.15 * (1 - p1), RIM_POS.z),
+              0.46 - 0.22 * p2,
+              0.48
+            );
+            saddle.rimScrewGroup.rotation.x = p2 * Math.PI * 4;
+          }
+        },
+        {
+          num: '6', eyebrow: 'Step 6 of 7', time: '2 min left', title: 'Dial your alert water depth',
+          desc: 'Turn the bottom vertical Braun dial to raise or lower the 2-wire probe carriage across 45 mm of smooth travel. Set the tips just below the brim where you want the alarm to fire!',
+          hw: { ico: ICONS.screw, qty: '1×' },
+          loupe: { art: LOUPE.dialDepth, anchor: [0.42, 1.35, 0] }, tab: 'build',
+          cam: [-5.6, 4.4, 6.4], target: [0.35, 1.35, 0], zoom: 1.24,
+          need: [{ ico: ICONS.screw, name: 'Bottom M8 Braun dial', sub: 'Sets exact trigger height', qty: '1×' }],
           apply: (t) => {
             const e = easeOut(t);
-            resetDockFull();
-            bucket.group.visible = true; bucket.setLevel(0.75);
-            clamp.group.visible = true;
-            clamp.group.position.set(bucket.rimClipPos[0], bucket.rimClipPos[1] + 1.15 * (1 - e), 0);
-            clamp.probes.position.y = 0;
-            const pPlug = easeOut((t - 0.35) / 0.65);
-            probeWiresGroup.visible = t >= 0.35;
-            probeWiresGroup.position.x = -0.35 * (1 - pPlug);
+            bucket.group.visible = true; bucket.setLevel(0.18);
+            // Smoothly dial carriage from deep (0.72) up to near-brim alert height (0.22)
+            resetSaddleFull(RIM_POS, 0.24, 0.72 - 0.50 * e);
           }
         },
         {
           num: '7', eyebrow: 'Step 7 of 7 · Field Test', time: 'Ready!', title: 'Fill bucket & test alarm',
-          desc: 'Hold the test button—or click the 3D bucket—to raise the water level until it touches both stainless probes and triggers the Red LED + buzzer!',
+          desc: 'Hold the test button—or click the bucket—to turn on the tap. The instant the rising water bridges the two stripped copper probe tips, the alarm beeps!',
           hw: { ico: ICONS.bucket, qty: '1×' },
-          loupe: { art: LOUPE.waterTouch, anchor: [bucket.rimClipPos[0] - 0.35, 1.55, 0] }, tab: 'test',
-          cam: [8.4, 6.2, 8.6], target: [0.55, 0.90, 0], zoom: 0.94,
-          need: [{ ico: ICONS.bucket, name: 'Tap water', sub: 'Conducts tiny current into BC547', qty: '1×' }],
+          loupe: { art: LOUPE.waterTouch, anchor: [0.42, 1.05, 0] }, tab: 'test',
+          cam: [7.6, 5.4, 7.8], target: [-0.05, 1.05, 0], zoom: 1.04,
+          need: [{ ico: ICONS.bucket, name: 'Tap water test', sub: 'Bridges both probe tips', qty: '1×' }],
           apply: (t, { testAmount }) => {
-            resetDockFull();
             bucket.group.visible = true;
-            bucket.setLevel(0.75 + testAmount * 0.85);
-            clamp.group.visible = true; clamp.group.position.set(...bucket.rimClipPos); clamp.probes.position.y = 0;
-            probeWiresGroup.visible = true; probeWiresGroup.position.x = 0;
+            bucket.setLevel(0.30 + testAmount * 1.87);
+            resetSaddleFull(RIM_POS, 0.24, 0.22);
           }
         }
       ]

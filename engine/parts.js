@@ -113,6 +113,72 @@ export function smoothCylinder(r, len, col, segs = 20) {
 }
 
 /* ============================================================
+   ZERO-DEPENDENCY BINARY STL LOADER (1:1 MM PRINTED CAD MESHES)
+   Loads real .stl files from fab/ and styles them with Bygga
+   faceMaterial + crisp EdgesGeometry!
+   ============================================================ */
+const _stlCache = new Map();
+const _stlPending = [];
+
+function parseBinarySTL(buffer, transformPoint) {
+  const view = new DataView(buffer);
+  const count = view.getUint32(80, true);
+  const positions = new Float32Array(count * 9);
+  let off = 84;
+  for (let i = 0; i < count; i++) {
+    off += 12; // skip facet normal (recomputed cleanly below)
+    for (let v = 0; v < 3; v++) {
+      const x = view.getFloat32(off, true);
+      const y = view.getFloat32(off + 4, true);
+      const z = view.getFloat32(off + 8, true);
+      off += 12;
+      const [tx, ty, tz] = transformPoint(x, y, z);
+      const idx = i * 9 + v * 3;
+      positions[idx]     = tx;
+      positions[idx + 1] = ty;
+      positions[idx + 2] = tz;
+    }
+    off += 2; // attribute byte count
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+export function loadStlPart(url, targetGroup, {
+  fill = PAL.paperWhite,
+  edge = PAL.inkStrong,
+  edgeAngle = 32,
+  transform = (x, y, z) => [x, y, z]
+} = {}) {
+  if (!_stlCache.has(url)) {
+    _stlCache.set(url, fetch(new URL(`../${url}`, import.meta.url)).then(r => {
+      if (!r.ok) throw new Error(`STL fetch failed: ${url}`);
+      return r.arrayBuffer();
+    }));
+  }
+  const p = _stlCache.get(url).then(buf => {
+    const geo = parseBinarySTL(buf, transform);
+    const mat = faceMaterial(fill);
+    const mesh = new THREE.Mesh(geo, mat);
+    const edgeMat = new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: 0.72 });
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, edgeAngle), edgeMat);
+    const wrapper = new THREE.Group();
+    wrapper.add(mesh, edges);
+    wrapper.userData = { mat, edgeMat, mesh, isShader: true };
+    targetGroup.add(wrapper);
+    return wrapper;
+  }).catch(err => console.warn('[OST STL]', err));
+  _stlPending.push(p);
+  return p;
+}
+
+export function whenStlsReady() {
+  return Promise.all(_stlPending);
+}
+
+/* ============================================================
    REUSABLE ELECTRONICS & STRUCTURAL PARTS
    Each complex part returns { group, ports, ... } so wires
    always snap to exact world-space coordinates.
@@ -1548,22 +1614,520 @@ export function createAiCamera() {
 }
 
 /* ============================================================
+   BULB #01 NEW DESIGN — 6-HOLE MDF BASE, CLEAR ACRYLIC TOP,
+   ULTRA-COMPACT 3D-PRINTED MONOBLOCK + SNAP-IN BOTTOM LID
+   ============================================================ */
+export function createMdfSwitchBase(w = 3.75, d = 2.50, h = 0.075, r = 0.15) {
+  const g = new THREE.Group();
+  const board = createMdfBoard(w, d, h, r);
+  g.add(board);
+
+  // 6x laser-cut Ø2.5 mm wire-threading holes (X = -0.35, +0.35, +1.575; Z = ±0.75)
+  const holeGeo = new THREE.CylinderGeometry(0.036, 0.036, h + 0.008, 14);
+  const holeMat = new THREE.MeshBasicMaterial({ color: 0x2a241e });
+  [-0.75, 0.75].forEach(z => {
+    [-0.35, 0.35, 1.575].forEach(x => {
+      const hole = new THREE.Mesh(holeGeo, holeMat);
+      hole.position.set(x, 0, z);
+      g.add(hole);
+    });
+  });
+
+  g.userData = board.userData;
+  return g;
+}
+
+export function createAcrylicBoard(w = 3.75, d = 2.50, h = 0.05, r = 0.15) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 12 });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, -h / 2, 0);
+
+  const g = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({
+    color: 0xe6f2fa,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  const edgeMat = new THREE.LineBasicMaterial({ color: PAL.inkStrong, transparent: true, opacity: 0.78 });
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 24), edgeMat);
+  g.add(mesh, edges);
+  g.userData = { mat, edgeMat, mesh, isShader: false };
+  return g;
+}
+
+export function createSixHoleWireTrack({ zPos = -0.75, leadCol = PAL.wireNeg, exitX = 2.02 } = {}) {
+  const g = new THREE.Group();
+  const H = 0.075;
+
+  // 1. Bare copper center bridge (X = -0.35 .. +0.35 on top of MDF base)
+  const bareLen = 0.74;
+  const bare = smoothCylinder(0.024, bareLen, PAL.copper, 16);
+  bare.rotation.z = Math.PI / 2;
+  bare.position.set(0, 0.024, zPos);
+  g.add(bare);
+
+  // Small vertical stubs plunging into the 2 center holes (-0.35 & +0.35)
+  [-0.35, 0.35].forEach(hx => {
+    const stub = smoothCylinder(0.022, H + 0.03, PAL.copper, 12);
+    stub.position.set(hx, -H / 2 + 0.005, zPos);
+    g.add(stub);
+  });
+
+  // 2. Underside routed wire (X = -0.35 .. +1.575 beneath board)
+  const backLen = 1.94;
+  const backRun = smoothCylinder(0.022, backLen, leadCol, 14);
+  backRun.rotation.z = Math.PI / 2;
+  backRun.position.set((-0.35 + 1.575) / 2, -H - 0.015, zPos);
+  g.add(backRun);
+
+  // Vertical riser popping back up at X = +1.575 (right under the bottom foam spacer!)
+  const riser = smoothCylinder(0.024, H + 0.035, leadCol, 12);
+  riser.position.set(1.575, -H / 2 + 0.008, zPos);
+  g.add(riser);
+
+  // 3. Insulated exit lead running from X = 1.575 out past board edge to exitX
+  const leadLen = exitX - 1.575;
+  const lead = smoothCylinder(0.028, leadLen, leadCol, 14);
+  lead.rotation.z = Math.PI / 2;
+  lead.position.set(1.575 + leadLen / 2, 0.026, zPos);
+  g.add(lead);
+
+  return g;
+}
+
+export function createMonoblockAlarm({ position = [3.15, 0, 0], rotationY = -Math.PI / 2 } = {}) {
+  // Scale: 1 scene unit = 32 mm -> 59.5 x 50.2 x 22.8 mm = 1.86 x 1.57 x 0.71 units
+  const S = 1 / 32;
+  const W = 59.5 * S;        // 1.86
+  const D = 50.2 * S;        // 1.57
+  const BRIDGE_D = 21.0 * S; // 0.656 (front control bridge depth, along +Z)
+  const TOP_H = 22.0 * S;    // 0.6875
+  const CAV_H = 10.0 * S;    // 0.3125
+  const BAT_H = 14.0 * S;    // 0.4375
+  const WALL = 2.0 * S;      // 0.0625
+
+  const group = new THREE.Group();
+  group.position.set(...position);
+  group.rotation.y = rotationY;
+
+  const toParent = (lx, ly, lz) =>
+    new THREE.Vector3(lx, ly, lz)
+      .applyAxisAngle(new THREE.Vector3(0, 1, 0), rotationY)
+      .add(group.position);
+
+  // Pivot for flipping Monoblock upside-down in Step 6 (underside wiring + hatch lid)
+  const unitPivot = new THREE.Group();
+  group.add(unitPivot);
+
+  const bodyGroup = new THREE.Group();
+  unitPivot.add(bodyGroup);
+
+  // Coordinate system inside unitPivot (exact 1:1 mm from bulb-01-unibody-monoblock.stl!):
+  //   X: -W/2 .. +W/2 (left = buzzer, center = 4 Braun ribs, right = KCD11 switch)
+  //   Y: 0 .. TOP_H   (table = 0)
+  //   Z: -D/2 .. +D/2 (rear -Z = 9V battery bay, front +Z = Control Bridge)
+  const zFront = D / 2;
+  const zDiv = D / 2 - BRIDGE_D;
+  const zRear = -D / 2;
+  const bzX = -W / 2 + 15.5 * S;
+  const bzZ = zFront - 10.5 * S;
+  const swX = -W / 2 + 47.0 * S;
+  const bayD = D - BRIDGE_D;
+
+  // Load the EXACT printed 1:1 mm Monoblock CAD mesh!
+  loadStlPart('fab/bulb-01-cradle/bulb-01-unibody-monoblock.stl', bodyGroup, {
+    fill: PAL.paperWhite,
+    edge: PAL.inkStrong,
+    edgeAngle: 30,
+    transform: (x, y, z) => [(x - 59.5 / 2) * S, z * S, (50.2 / 2 - y) * S]
+  });
+
+  // Subtle Bulb-Yellow speaker ring highlight atop the buzzer bore
+  const bzAccentRing = new THREE.Mesh(
+    new THREE.RingGeometry(6.2 * S, 8.1 * S, 32),
+    new THREE.MeshBasicMaterial({ color: PAL.accent, side: THREE.DoubleSide })
+  );
+  bzAccentRing.rotation.x = -Math.PI / 2;
+  bzAccentRing.position.set(bzX, 22.85 * S, bzZ);
+  bodyGroup.add(bzAccentRing);
+
+  // --- 3. Ø12 mm Active Piezo Buzzer (drops into circular bore!) ---
+  const buzzerGroup = new THREE.Group();
+  const bzCyl = smoothCylinder(6.0 * S, 9.5 * S, PAL.darkPart, 24);
+  bzCyl.position.y = 4.75 * S;
+  const bzHole = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.5 * S, 1.5 * S, 0.02, 14),
+    new THREE.MeshBasicMaterial({ color: 0x0e0e0e })
+  );
+  bzHole.position.y = 9.55 * S;
+  const bzPlus = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.01, 0.015),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  bzPlus.position.set(0.08, 9.55 * S, 0);
+  // 2 underside Dupont pins
+  [-0.08, 0.08].forEach(px => {
+    const pin = inkPart(new THREE.BoxGeometry(0.028, 0.16, 0.028), PAL.metal, PAL.inkStrong);
+    pin.position.set(px, -0.08, 0);
+    buzzerGroup.add(pin);
+  });
+  buzzerGroup.add(bzCyl, bzHole, bzPlus);
+  const bzRestY = TOP_H - 9.2 * S;
+  buzzerGroup.position.set(bzX, bzRestY, bzZ);
+  unitPivot.add(buzzerGroup);
+
+  // Sound rings (depthWrite: false!)
+  const soundRings = [];
+  const bzWorld = toParent(bzX, TOP_H + 0.08, bzZ);
+  for (let i = 0; i < 3; i++) {
+    const r = new THREE.Mesh(
+      new THREE.RingGeometry(0.22, 0.27, 32),
+      new THREE.MeshBasicMaterial({ color: PAL.inkStrong, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+    );
+    r.rotation.x = -Math.PI / 2;
+    r.position.copy(bzWorld);
+    r.visible = false;
+    soundRings.push(r);
+  }
+
+  // --- 4. KCD11 Rocker Power Switch (clicks into right slot!) ---
+  const switchGroup = new THREE.Group();
+  const swBezel = inkPart(new THREE.BoxGeometry(10.4 * S, 0.045, 15.0 * S), PAL.darkPart, PAL.inkStrong);
+  swBezel.position.y = 0.022;
+  const swBody = inkPart(new THREE.BoxGeometry(9.0 * S, 11.5 * S, 13.4 * S), PAL.darkPart, PAL.inkStrong);
+  swBody.position.y = -5.75 * S;
+  const rockerPivot = new THREE.Group();
+  rockerPivot.position.y = 0.04;
+  const rocker = inkPart(new THREE.BoxGeometry(6.8 * S, 0.085, 10.6 * S), PAL.wirePos, PAL.inkStrong);
+  rocker.position.y = 0.03;
+  rockerPivot.add(rocker);
+  rockerPivot.rotation.x = 0.22; // ON position
+  // 2 brass solder lugs underneath
+  [-0.08, 0.08].forEach(lz => {
+    const lug = inkPart(new THREE.BoxGeometry(0.03, 0.14, 0.06), PAL.copper, PAL.inkStrong);
+    lug.position.set(0, -11.5 * S - 0.07, lz);
+    switchGroup.add(lug);
+  });
+  switchGroup.add(swBezel, swBody, rockerPivot);
+  switchGroup.position.set(swX, TOP_H, bzZ);
+  unitPivot.add(switchGroup);
+
+  // --- 5. Snap-In Flush Bottom Hatch Lid (EXACT 1:1 mm STL!) ---
+  const lidGroup = new THREE.Group();
+  loadStlPart('fab/bulb-01-cradle/bulb-01-monoblock-bottom-lid.stl', lidGroup, {
+    fill: PAL.accent,
+    edge: PAL.inkStrong,
+    edgeAngle: 30,
+    transform: (x, y, z) => [(x - 55.5 / 2) * S, z * S, (17.0 / 2 - y) * S]
+  });
+  lidGroup.position.set(0, 0, zDiv + BRIDGE_D / 2);
+  unitPivot.add(lidGroup);
+
+  // --- 6. Horizontal 9V Battery + Snap Cap in Rear Bay ---
+  const batteryGroup = new THREE.Group();
+  const batBody = inkPart(new THREE.BoxGeometry(1.42, 0.52, 0.78), PAL.paperGrey, PAL.inkStrong);
+  const batBand = inkPart(new THREE.BoxGeometry(0.26, 0.53, 0.79), PAL.activeFill, PAL.inkStrong);
+  batBand.position.x = 0.58;
+  batteryGroup.add(batBody, batBand);
+  const batRestPos = new THREE.Vector3(-0.14, WALL + 0.26, zRear + bayD / 2);
+  batteryGroup.position.copy(batRestPos);
+  unitPivot.add(batteryGroup);
+
+  const snapCapGroup = new THREE.Group();
+  const capMesh = inkPart(new THREE.BoxGeometry(0.18, 0.44, 0.68), PAL.darkPart, PAL.inkStrong);
+  snapCapGroup.add(capMesh);
+  const snapRestPos = new THREE.Vector3(0.66, WALL + 0.26, zRear + bayD / 2);
+  snapCapGroup.position.copy(snapRestPos);
+  unitPivot.add(snapCapGroup);
+
+  // Underside internal jumper wires visible when flipped in Step 6
+  const underWires = new THREE.Group();
+  const uw1 = smoothCylinder(0.022, 0.85, PAL.wirePos, 10);
+  uw1.rotation.z = Math.PI / 2;
+  uw1.position.set(0.08, 0.14, bzZ);
+  const uw2 = smoothCylinder(0.022, 0.55, PAL.wireNeg, 10);
+  uw2.rotation.x = Math.PI / 2;
+  uw2.position.set(0.64, 0.18, zDiv + 0.08);
+  underWires.add(uw1, uw2);
+  unitPivot.add(underWires);
+
+  return {
+    group,
+    unitPivot,
+    bodyGroup,
+    buzzerGroup,
+    switchGroup,
+    rockerPivot,
+    lidGroup,
+    batteryGroup,
+    snapCapGroup,
+    underWires,
+    soundRings,
+    bzRestPos: new THREE.Vector3(bzX, bzRestY, bzZ),
+    swRestPos: new THREE.Vector3(swX, TOP_H, bzZ),
+    lidRestPos: new THREE.Vector3(0, 0, zDiv + BRIDGE_D / 2),
+    batRestPos,
+    snapRestPos,
+    ports: {
+      portA: toParent(-0.05, 0.15, zFront),
+      portB: toParent( 0.13, 0.15, zFront),
+    }
+  };
+}
+
+/* ============================================================
+   BULB #02 NEW DESIGN — EXACT 1:1 MM PRINTED STL CAD MESHES!
+   Telescoping 2-Jaw Saddle + Slim V2.2 Vertical M8 Elevator
+   Styled in Subtle Bulb Palette (White + Warm Stone + Charcoal)
+   ============================================================ */
+export function createWaterAlarmSaddle({ position = [0, 0, 0] } = {}) {
+  // Final OST parts, scaled from millimeters. The rim screw sets the assembly datum.
+  const S = 1 / 48;
+
+  const group = new THREE.Group();
+  group.position.set(...position);
+
+  const SHELL  = PAL.paperWhite;
+  const STONE  = PAL.paperGrey;
+  const ACCENT = PAL.accent;
+
+  // =========================================================================
+  // PART 1: DRY OUTER JAW (EXACT bulb-02-jaw1-v3-rounded.stl)
+  //   Transform: native Y up, with the screw center at scene Y = 8 mm
+  // =========================================================================
+  const jaw1Group = new THREE.Group();
+  loadStlPart('fab/bulb-02-water-alarm/bulb-02-jaw1-v3-rounded.stl', jaw1Group, {
+    fill: SHELL,
+    edge: PAL.inkStrong,
+    edgeAngle: 32,
+    transform: (x, y, z) => [z * S, (y - 103.8) * S, -x * S]
+  });
+
+  group.add(jaw1Group);
+
+  const buzzerGroup = new THREE.Group();
+  const buzBody = smoothCylinder(11.5 * S, 10.2 * S, PAL.darkPart, 28);
+  buzBody.rotation.z = Math.PI / 2;
+  const buzFace = smoothCylinder(2.4 * S, 0.4 * S, PAL.inkStrong, 16);
+  buzFace.rotation.z = Math.PI / 2;
+  buzFace.position.x = 5.2 * S;
+  for (const z of [-14, 14]) {
+    const ear = inkPart(new THREE.BoxGeometry(1.5 * S, 5 * S, 6 * S), PAL.darkPart, PAL.inkStrong);
+    ear.position.set(-3.5 * S, 0, z * S);
+    buzzerGroup.add(ear);
+  }
+  buzzerGroup.add(buzBody, buzFace);
+  const buzRestPos = new THREE.Vector3(9.6 * S, (89.9 - 103.8) * S, 0);
+  buzzerGroup.position.copy(buzRestPos);
+  group.add(buzzerGroup);
+
+  const breadboard = inkPart(new THREE.BoxGeometry(8 * S, 15.6 * S, 20.6 * S), PAL.darkPart, PAL.inkStrong);
+  const boardRestPos = new THREE.Vector3(6 * S, (68.7 - 103.8) * S, 0);
+  breadboard.position.copy(boardRestPos);
+  group.add(breadboard);
+
+  const acrylicCover = createAcrylicBoard(116.4 * S, 32.6 * S, 2 * S, 0.5 * S);
+  acrylicCover.rotation.z = Math.PI / 2;
+  const coverRestPos = new THREE.Vector3(21.2 * S, (60.8 - 103.8) * S, 0);
+  acrylicCover.position.copy(coverRestPos);
+  group.add(acrylicCover);
+
+  // Sound rings (depthWrite: false!)
+  const soundRings = [];
+  for (let i = 0; i < 3; i++) {
+    const r = new THREE.Mesh(
+      new THREE.RingGeometry(0.24, 0.30, 32),
+      new THREE.MeshBasicMaterial({ color: PAL.inkStrong, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+    );
+    r.rotation.x = -Math.PI / 2;
+    r.position.set(position[0] + buzRestPos.x, position[1] + buzRestPos.y, position[2]);
+    r.visible = false;
+    soundRings.push(r);
+  }
+
+  // The narrow side of the battery fits the depth of the outer jaw's bay.
+  const batteryGroup = new THREE.Group();
+  const batLo = inkPart(new THREE.BoxGeometry(17.0 * S, 35.0 * S, 25.2 * S), STONE, PAL.inkStrong);
+  batLo.position.y = -5.5 * S;
+  const batHi = inkPart(new THREE.BoxGeometry(17.0 * S, 11.5 * S, 25.2 * S), PAL.activeFill, PAL.inkStrong);
+  batHi.position.y = 17.75 * S;
+  const batCap = inkPart(new THREE.BoxGeometry(13.8 * S, 3.6 * S, 23.5 * S), PAL.darkPart, PAL.inkStrong);
+  batCap.position.y = 25.3 * S;
+  batteryGroup.add(batLo, batHi, batCap);
+  const batRestPos = new THREE.Vector3(10.5 * S, (27.5 - 103.8) * S, 0);
+  batteryGroup.position.copy(batRestPos);
+  group.add(batteryGroup);
+
+  // =========================================================================
+  // PART 2: WET INNER JAW (EXACT bulb-02-jaw2-v2-longarm.stl)
+  //   Transform: (x, y, z) -> (y * S, (13.0 - z) * S, -x * S)  [det = +1]
+  //   Aligns the U-collar axis with the rim screw at scene Y = 8 mm.
+  // =========================================================================
+  const jaw2Group = new THREE.Group();
+  loadStlPart('fab/bulb-02-water-alarm/bulb-02-jaw2-v2-longarm.stl', jaw2Group, {
+    fill: SHELL,
+    edge: PAL.inkStrong,
+    edgeAngle: 30,
+    transform: (x, y, z) => [y * S, (13.0 - z) * S, -x * S]
+  });
+
+  // =========================================================================
+  // PART 3: HORIZONTAL CAPTIVE BRAUN M10 RIM SCREW (EXACT bulb-02-braun-rim-screw-long.stl)
+  //   Transform: (x, y, z) -> ((-19.0 + z) * S, y * S, -x * S)  [det = +1]
+  // =========================================================================
+  const rimScrewGroup = new THREE.Group();
+  loadStlPart('fab/bulb-02-water-alarm/bulb-02-braun-rim-screw-long.stl', rimScrewGroup, {
+    fill: PAL.darkPart,
+    edge: 0x4a4945,
+    edgeAngle: 38,
+    transform: (x, y, z) => [(-19.0 + z) * S, y * S, -x * S]
+  });
+  const rimDot = smoothCylinder(3.0 * S, 0.8 * S, ACCENT, 16);
+  rimDot.rotation.z = Math.PI / 2;
+  rimDot.position.x = -19.3 * S;
+  rimScrewGroup.add(rimDot);
+  rimScrewGroup.position.set(0, 8.0 * S, 0);
+  jaw2Group.add(rimScrewGroup);
+
+  // =========================================================================
+  // PART 4: SLIM V2.2 VERTICAL M8 LEADSCREW ELEVATOR (EXACT bulb-02-v2-m8-leadscrew.stl)
+  //   INVERTED so the Ø15 mm Braun dial sits cleanly at the BOTTOM (-90..-85 mm)
+  //   and the top journal snaps into the top C-clip bearing (-7.4..+1.6 mm) — ZERO rim-screw clash!
+  //   Transform: (x, y, z) -> (y * S, (-90.0 + z) * S, x * S)  [det = +1]
+  // =========================================================================
+  const elevAssembly = new THREE.Group();
+  const elevScrewGroup = new THREE.Group();
+  loadStlPart('fab/bulb-02-water-alarm/bulb-02-v2-m8-leadscrew.stl', elevScrewGroup, {
+    fill: PAL.darkPart,
+    edge: 0x4a4945,
+    edgeAngle: 42,
+    transform: (x, y, z) => [y * S, (-90.0 + z) * S, x * S]
+  });
+  const elevDot = smoothCylinder(2.5 * S, 0.8 * S, ACCENT, 14);
+  elevDot.position.y = -90.3 * S;
+  elevScrewGroup.add(elevDot);
+  elevScrewGroup.position.set(-8.2 * S, 0, 0);
+  elevAssembly.add(elevScrewGroup);
+
+  // =========================================================================
+  // PART 5: SLIM 2-WIRE PROBE CARRIAGE (EXACT bulb-02-v2-2wire-carriage.stl)
+  //   Transform: (x, y, z) -> (y * S, (z - 4.25) * S, x * S)  [det = +1]
+  // =========================================================================
+  const carriageGroup = new THREE.Group();
+  loadStlPart('fab/bulb-02-water-alarm/bulb-02-v2-2wire-carriage.stl', carriageGroup, {
+    fill: PAL.darkPart,
+    edge: 0x4a4945,
+    edgeAngle: 36,
+    transform: (x, y, z) => [y * S, (z - 4.25) * S, x * S]
+  });
+  // Subtle Bulb-Yellow index stripe on front nose of carriage
+  const carStripe = inkPart(new THREE.BoxGeometry(1.0 * S, 1.8 * S, 15.6 * S), ACCENT, PAL.inkStrong);
+  carStripe.position.set(-7.6 * S, 0, 0);
+  carriageGroup.add(carStripe);
+
+  // 2 stripped bare-copper water-sensing probe tips protruding cleanly from the twin Ø2.2 mm holes (X = ±5.2, Y = -6.0)
+  const probeTipsGroup = new THREE.Group();
+  [-5.2 * S, 5.2 * S].forEach(pz => {
+    const tip = smoothCylinder(0.95 * S, 14.0 * S, PAL.copper, 12);
+    tip.position.set(-6.0 * S, -10.5 * S, pz);
+    probeTipsGroup.add(tip);
+  });
+  carriageGroup.add(probeTipsGroup);
+  carriageGroup.position.set(-8.2 * S, -34.0 * S, 0);
+  elevAssembly.add(carriageGroup);
+
+  // 2 sensor lead wires routing from carriage up through Jaw 1's top wire trough to buzzer/battery
+  const sensorWiresGroup = new THREE.Group();
+  const swWireA = smoothCylinder(0.8 * S, 42.0 * S, PAL.wireSig, 10);
+  swWireA.position.set(-14.2 * S, -14.0 * S, -5.2 * S);
+  const swWireB = smoothCylinder(0.8 * S, 42.0 * S, PAL.wirePos, 10);
+  swWireB.position.set(-14.2 * S, -14.0 * S,  5.2 * S);
+  const troughWireA = smoothCylinder(0.8 * S, 30.0 * S, PAL.wireSig, 10);
+  troughWireA.rotation.z = Math.PI / 2;
+  troughWireA.position.set(1.0 * S, 13.4 * S, -1.6 * S);
+  const troughWireB = smoothCylinder(0.8 * S, 30.0 * S, PAL.wirePos, 10);
+  troughWireB.rotation.z = Math.PI / 2;
+  troughWireB.position.set(1.0 * S, 13.4 * S,  1.6 * S);
+  sensorWiresGroup.add(swWireA, swWireB, troughWireA, troughWireB);
+  jaw2Group.add(elevAssembly, sensorWiresGroup);
+
+  // Default clamped position on rim (12 mm rim gap -> X = -12 * S)
+  jaw2Group.position.x = -12.0 * S;
+  group.add(jaw2Group);
+
+  const setJawGap = (gapUnits) => {
+    jaw2Group.position.x = -Math.max(0.06, gapUnits);
+  };
+
+  const setCarriageDepth = (depth01) => {
+    // depth01: 0 = top (Y = -14 mm), 1 = deep (Y = -54 mm) -> ~40 mm smooth travel!
+    const cy = (-14.0 - depth01 * 40.0) * S;
+    carriageGroup.position.y = cy;
+    elevScrewGroup.rotation.y = depth01 * Math.PI * 6;
+    const wireLen = Math.max(8.0 * S, 13.4 * S - cy);
+    swWireA.scale.y = wireLen / (42.0 * S);
+    swWireA.position.y = (13.4 * S + cy) / 2;
+    swWireB.scale.y = wireLen / (42.0 * S);
+    swWireB.position.y = (13.4 * S + cy) / 2;
+  };
+
+  setCarriageDepth(0.45);
+
+  return {
+    group,
+    jaw1Group,
+    jaw2Group,
+    rimScrewGroup,
+    elevAssembly,
+    elevScrewGroup,
+    carriageGroup,
+    probeTipsGroup,
+    sensorWiresGroup,
+    buzzerGroup,
+    breadboard,
+    boardRestPos,
+    acrylicCover,
+    coverRestPos,
+    batteryGroup,
+    soundRings,
+    buzRestPos,
+    batRestPos,
+    setJawGap,
+    setCarriageDepth
+  };
+}
+
+/* ============================================================
    SHARED MONOCHROME LINE-ART ICONS FOR "YOU NEED" TABLES
    ============================================================ */
 export const ICONS = {
-  board:  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><polygon points="2 12 12 7 22 12 12 17 2 12" fill="#f5f4f0"/></svg>`,
-  dock:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2" fill="#f5f4f0"/><rect x="7" y="8" width="4" height="4" rx="0.5" fill="#fff"/><circle cx="15" cy="14" r="2.2" fill="#fff"/></svg>`,
-  copper: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="3" y="8" width="18" height="8" rx="1.5" fill="#f5f4f0"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="17" y1="8" x2="17" y2="16"/></svg>`,
-  wire:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.9" stroke-linecap="round"><path d="M3 16c4-9 8 5 12-4 2-4 4-3 6-4"/></svg>`,
-  foam:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="1.5" fill="#fff"/><line x1="4" y1="10" x2="20" y2="10"/></svg>`,
-  bat:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="6" y="6" width="12" height="15" rx="1.5" fill="#fff"/><line x1="6" y1="10" x2="18" y2="10"/><path d="M9 6V4m6 2V4"/></svg>`,
-  buz:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><circle cx="12" cy="12" r="7" fill="#fff"/><circle cx="12" cy="12" r="2.2" fill="#121212"/></svg>`,
-  clamp:  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><path d="M5 7h12v11h-3v-7H9v6H6V7Z" fill="#ffd21f"/></svg>`,
-  probe:  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.9" stroke-linecap="round"><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>`,
-  bucket: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><path d="M5 6h14l-1.5 13h-11L5 6Z" fill="#f5f4f0"/><path d="M6.2 12h11.6" stroke="#2563eb"/></svg>`,
-  strap:  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="3" fill="#f5f1e8"/><rect x="6" y="8" width="12" height="8" rx="2" fill="#ffffff"/></svg>`,
-  coin:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><circle cx="12" cy="12" r="7.5" fill="#eceef0"/><path d="M12 9v6M9 12h6" stroke-width="1.6"/></svg>`,
-  tilt:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><g transform="rotate(-28 12 12)"><rect x="5" y="9" width="14" height="6" rx="3" fill="#fff"/><circle cx="15" cy="12" r="1.8" fill="#ffd21f"/></g></svg>`,
-  motor:  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><circle cx="12" cy="12" r="6" fill="#eceef0"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6" stroke-linecap="round"/></svg>`,
-  mat:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="1.5" fill="#fff"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`
+  board:     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><polygon points="2 12 12 7 22 12 12 17 2 12" fill="#f5f4f0"/></svg>`,
+  acrylic:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><polygon points="2 12 12 7 22 12 12 17 2 12" fill="#e6f2fa" fill-opacity="0.7"/><line x1="9" y1="10.5" x2="15" y2="13.5" stroke="#dc955b" stroke-width="2.2"/></svg>`,
+  dock:      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2" fill="#f5f4f0"/><rect x="7" y="8" width="4" height="4" rx="0.5" fill="#fff"/><circle cx="15" cy="14" r="2.2" fill="#fff"/></svg>`,
+  monoblock: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3" fill="#ffffff"/><circle cx="8" cy="12" r="2.5" fill="#ffd21f"/><rect x="15" y="9.5" width="3.2" height="5" rx="0.8" fill="#c94a38"/></svg>`,
+  switch:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2" fill="#2e2e2c"/><rect x="8.5" y="6.5" width="7" height="11" rx="1" fill="#c94a38"/></svg>`,
+  lid:       `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="9" width="16" height="6" rx="1.5" fill="#ffd21f"/><line x1="8" y1="9" x2="8" y2="6.5"/><line x1="16" y1="9" x2="16" y2="6.5"/></svg>`,
+  screw:     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="7" r="4" fill="#2e2e2c"/><rect x="10" y="11" width="4" height="9" rx="1" fill="#f5f4f0"/><line x1="10" y1="14" x2="14" y2="14"/><line x1="10" y1="17" x2="14" y2="17"/></svg>`,
+  copper:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="3" y="8" width="18" height="8" rx="1.5" fill="#f5f4f0"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="17" y1="8" x2="17" y2="16"/></svg>`,
+  wire:      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.9" stroke-linecap="round"><path d="M3 16c4-9 8 5 12-4 2-4 4-3 6-4"/></svg>`,
+  foam:      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="1.5" fill="#fff"/><line x1="4" y1="10" x2="20" y2="10"/></svg>`,
+  bat:       `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="6" y="6" width="12" height="15" rx="1.5" fill="#fff"/><line x1="6" y1="10" x2="18" y2="10"/><path d="M9 6V4m6 2V4"/></svg>`,
+  buz:       `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><circle cx="12" cy="12" r="7" fill="#fff"/><circle cx="12" cy="12" r="2.2" fill="#121212"/></svg>`,
+  clamp:     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><path d="M5 7h12v11h-3v-7H9v6H6V7Z" fill="#ffd21f"/></svg>`,
+  probe:     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.9" stroke-linecap="round"><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>`,
+  bucket:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"><path d="M5 6h14l-1.5 13h-11L5 6Z" fill="#f5f4f0"/><path d="M6.2 12h11.6" stroke="#2563eb"/></svg>`,
+  strap:     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="3" fill="#f5f1e8"/><rect x="6" y="8" width="12" height="8" rx="2" fill="#ffffff"/></svg>`,
+  coin:      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><circle cx="12" cy="12" r="7.5" fill="#eceef0"/><path d="M12 9v6M9 12h6" stroke-width="1.6"/></svg>`,
+  tilt:      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><g transform="rotate(-28 12 12)"><rect x="5" y="9" width="14" height="6" rx="3" fill="#fff"/><circle cx="15" cy="12" r="1.8" fill="#ffd21f"/></g></svg>`,
+  motor:     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><circle cx="12" cy="12" r="6" fill="#eceef0"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6" stroke-linecap="round"/></svg>`,
+  mat:       `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="1.5" fill="#fff"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`
 };
