@@ -190,9 +190,16 @@
     position: relative;
     container-type: inline-size;
     --part-image: url("../burglar-alarm-kit-contents.jpg");
+    --kit-photo-grade: contrast(1.24) saturate(1.14);
   }
-  .kit-contents img { aspect-ratio: 1; border-radius: 18px; }
-  .kit-contents:has(.kit-part[aria-expanded="true"]) img { filter: brightness(0.84); }
+  .kit-contents img {
+    aspect-ratio: 1;
+    border-radius: 18px;
+    filter: var(--kit-photo-grade) brightness(1);
+  }
+  .kit-contents:has(.kit-part[aria-expanded="true"]) img {
+    filter: var(--kit-photo-grade) brightness(0.87);
+  }
   .kit-part {
     position: absolute;
     left: calc(var(--x) * 1%);
@@ -241,7 +248,7 @@
     inset: 0;
     background: var(--part-image) center / cover no-repeat;
     clip-path: var(--part-outline);
-    filter: contrast(1.18) brightness(1.13);
+    filter: var(--kit-photo-grade) brightness(1.06);
   }
   .kit-part[aria-expanded="true"] .kit-part-detail {
     opacity: 1;
