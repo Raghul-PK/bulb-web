@@ -54,9 +54,9 @@ img{display:block;max-width:100%}
 
 .spread-wrap{max-width:1440px;min-height:calc(100dvh - 63px);margin:0 auto;padding:14px 16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .stage{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-width:0}
-.book{display:flex;justify-content:center;min-width:0;touch-action:pan-y;border-radius:8px;overflow:hidden;background:var(--manga-bg);box-shadow:0 0 0 1.5px var(--ink),0 22px 48px -20px rgba(18,18,18,.32);user-select:none;-webkit-user-select:none}
-.pg-slot{position:relative;cursor:pointer;background:var(--manga-bg)}
-.pg-img{height:calc(100dvh - 134px);width:auto;max-width:calc((100vw - 148px)/2);aspect-ratio:700/990;object-fit:cover;background:var(--manga-bg)}
+.book{display:flex;justify-content:center;min-width:0;touch-action:pan-y;border-radius:0;overflow:hidden;background:#ffffff;box-shadow:0 0 0 1.5px var(--ink),0 22px 48px -20px rgba(18,18,18,.32);user-select:none;-webkit-user-select:none}
+.pg-slot{position:relative;cursor:pointer;background:#ffffff}
+.pg-img{height:calc(100dvh - 134px);width:auto;max-width:calc((100vw - 148px)/2);aspect-ratio:148.5/210;object-fit:contain;background:#ffffff}
 .book.single .pg-img{max-width:calc(100vw - 128px)}
 .book .pg-slot + .pg-slot::before{content:"";position:absolute;inset:0 auto 0 0;width:22px;pointer-events:none;background:linear-gradient(90deg,rgba(18,18,18,.22),rgba(18,18,18,.04) 45%,transparent)}
 .nav{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);font-size:1.45rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:border-color .15s,background .15s,transform .12s}
@@ -68,8 +68,8 @@ img{display:block;max-width:100%}
 .hint-kbd { font: var(--type-detail); letter-spacing: normal; color:var(--ink-3) }
 
 .scroll-wrap{max-width:740px;margin:0 auto;padding:18px 12px 48px;display:flex;flex-direction:column;gap:18px;align-items:center}
-.scroll-page{width:100%;border-radius:8px;overflow:hidden;background:var(--manga-bg);box-shadow:0 0 0 1.5px var(--ink),0 14px 34px -18px rgba(18,18,18,.28);position:relative}
-.scroll-page img{width:100%;height:auto;aspect-ratio:700/990;object-fit:cover}
+.scroll-page{width:100%;border-radius:0;overflow:hidden;background:#ffffff;box-shadow:0 0 0 1.5px var(--ink),0 14px 34px -18px rgba(18,18,18,.28);position:relative}
+.scroll-page img{width:100%;height:auto;aspect-ratio:148.5/210;object-fit:contain;background:#ffffff}
 .scroll-num { font: var(--type-status); letter-spacing: normal; position:absolute;bottom:10px;right:10px;padding:2px 9px;border-radius:999px;background:rgba(18,18,18,.78);color:#fff; }
 
 /* Interactive Smart Band 35° Tilt Finale */
@@ -117,7 +117,7 @@ img{display:block;max-width:100%}
 .thumb{background:var(--paper);border:1.5px solid var(--line-2);border-radius:10px;padding:6px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:grid;gap:6px;transition:transform .12s,border-color .12s}
 .thumb:hover{transform:translateY(-2px);border-color:var(--ink)}
 .thumb.cur{border-color:var(--ink);background:#fff9dc;box-shadow:0 0 0 1.5px var(--ink)}
-.thumb img{width:100%;aspect-ratio:700/990;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+.thumb img{width:100%;aspect-ratio:148.5/210;object-fit:contain;border-radius:0;background:#ffffff;border:1px solid var(--line)}
 .thumb small { font: var(--type-status); letter-spacing: normal; color:var(--ink-2); }
 
 @media (max-width:760px){

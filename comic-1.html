@@ -76,14 +76,14 @@ img{display:block;max-width:100%}
 .stage{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-width:0}
 .book{
   display:flex;justify-content:center;min-width:0;touch-action:pan-y;
-  border-radius:8px;overflow:hidden;background:var(--manga-bg);
+  border-radius:0;overflow:hidden;background:#ffffff;
   box-shadow:0 0 0 1.5px var(--ink),0 22px 48px -20px rgba(18,18,18,.32);
   user-select:none;-webkit-user-select:none;
 }
-.pg-slot{position:relative;cursor:pointer;background:var(--manga-bg)}
+.pg-slot{position:relative;cursor:pointer;background:#ffffff}
 .pg-img{
   height:calc(100dvh - 134px);width:auto;max-width:calc((100vw - 148px)/2);
-  aspect-ratio:700/990;object-fit:cover;background:var(--manga-bg);
+  aspect-ratio:148.5/210;object-fit:contain;background:#ffffff;
 }
 .book.single .pg-img{max-width:calc(100vw - 128px)}
 .book .pg-slot + .pg-slot::before{
@@ -117,11 +117,11 @@ img{display:block;max-width:100%}
   display:flex;flex-direction:column;gap:18px;align-items:center;
 }
 .scroll-page{
-  width:100%;border-radius:8px;overflow:hidden;background:var(--manga-bg);
+  width:100%;border-radius:0;overflow:hidden;background:#ffffff;
   box-shadow:0 0 0 1.5px var(--ink),0 14px 34px -18px rgba(18,18,18,.28);
   position:relative;
 }
-.scroll-page img{width:100%;height:auto;aspect-ratio:700/990;object-fit:cover}
+.scroll-page img{width:100%;height:auto;aspect-ratio:148.5/210;object-fit:contain;background:#ffffff}
 .scroll-num {
   font: var(--type-status);
   letter-spacing: normal;
@@ -238,7 +238,7 @@ img{display:block;max-width:100%}
 }
 .thumb:hover{transform:translateY(-2px);border-color:var(--ink)}
 .thumb.cur{border-color:var(--ink);background:#fff9dc;box-shadow:0 0 0 1.5px var(--ink)}
-.thumb img{width:100%;aspect-ratio:700/990;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+.thumb img{width:100%;aspect-ratio:148.5/210;object-fit:contain;border-radius:0;background:#ffffff;border:1px solid var(--line)}
 .thumb small { font: var(--type-status); letter-spacing: normal; color:var(--ink-2); }
 
 /* ---------- Mobile Responsive ---------- */
