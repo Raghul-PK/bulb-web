@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { PAL, ICONS, createSmartBandExposed, createByggaUpperBody } from '../engine/parts.js?v=33';
-import { createWire, createCurrentPulses } from '../engine/wires.js?v=3';
+import { PAL, ICONS, createSmartBandExposed } from '../engine/parts.js?v=59';
+import { createWristPerson } from '../engine/people.js?v=3';
+import { createWire, createCurrentPulses } from '../engine/wires.js?v=5';
 import { easeOut } from '../engine/viewer.js';
 
 const LOUPE = {
@@ -13,7 +14,7 @@ const LOUPE = {
     <rect x="-4" y="-12" width="44" height="22" rx="7" fill="#e2e8f0" stroke="#121212" stroke-width="2"/>
     <circle cx="24" cy="-1" r="4.5" fill="#ffd21f" stroke="#121212" stroke-width="1.5"/>
     <path d="M18 -36h-26m7-6-7 6 7 6" fill="none" stroke="#c94a38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">SLIDE LEGS INTO J1</text>
+    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">SLIDE LEGS INTO J1</text>
   `,
   motor: `
     <rect x="-46" y="-10" width="22" height="26" rx="3" fill="#ffffff" stroke="#121212" stroke-width="2"/>
@@ -21,9 +22,9 @@ const LOUPE = {
     <path d="M-24 -2 C-12 -10, -4 -8, 2 -2" fill="none" stroke="#c94a38" stroke-width="2.4"/>
     <path d="M-24 8 C-12 16, -4 14, 2 8" fill="none" stroke="#2563eb" stroke-width="2.4"/>
     <circle cx="22" cy="3" r="18" fill="#dfe1e3" stroke="#121212" stroke-width="2"/>
-    <text x="22" y="7" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">M</text>
+    <text x="22" y="7" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">M</text>
     <path d="M14 -34h-26m7-6-7 6 7 6" fill="none" stroke="#c94a38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">SNAP PLUG SIDEWAYS → J2</text>
+    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">SNAP PLUG SIDEWAYS → J2</text>
   `,
   led: `
     <rect x="-26" y="16" width="52" height="16" rx="3" fill="#2e2e2c" stroke="#121212" stroke-width="2"/>
@@ -32,17 +33,17 @@ const LOUPE = {
     <path d="M-14 -14 a14 14 0 0 1 28 0 v14 h-28 Z" fill="#ffd21f" stroke="#121212" stroke-width="2"/>
     <line x1="-10" y1="0" x2="-10" y2="20" stroke="#c94a38" stroke-width="2.6"/>
     <line x1="10" y1="0" x2="10" y2="14" stroke="#64748b" stroke-width="2.6"/>
-    <text x="-22" y="10" fill="#c94a38" font-family="Noto Sans Display" font-weight="800" font-size="12">+</text>
-    <text x="19" y="10" fill="#4a4945" font-family="Noto Sans Display" font-weight="800" font-size="12">−</text>
-    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">LONG LEG (+) INTO J3</text>
+    <text x="-22" y="10" fill="#c94a38" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="12">+</text>
+    <text x="19" y="10" fill="#4a4945" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="12">−</text>
+    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">LONG LEG (+) INTO J3</text>
   `,
   coin: `
     <rect x="-46" y="4" width="92" height="24" rx="6" fill="#ffffff" stroke="#121212" stroke-width="2"/>
     <path d="M-24 4 v-14 h48 v14" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
     <circle cx="4" cy="-2" r="16" fill="#dcdfe3" stroke="#121212" stroke-width="2"/>
-    <text x="4" y="2" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="10">3V +</text>
+    <text x="4" y="2" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="10">3V +</text>
     <path d="M36 -30h-24m7-6-7 6 7 6" fill="none" stroke="#c94a38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">SLIDE UNDER CLIP (+ UP)</text>
+    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">SLIDE UNDER CLIP (+ UP)</text>
   `,
   pcbInPod: `
     <rect x="-48" y="8" width="96" height="26" rx="6" fill="#fdfaf4" stroke="#121212" stroke-width="2"/>
@@ -51,7 +52,7 @@ const LOUPE = {
       <rect x="34" y="-6" width="12" height="9" rx="2" fill="#ffd21f" stroke="#121212" stroke-width="1.6"/>
     </g>
     <path d="M0 -44v18m-6-6 6 6 6-6" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">ANGLE SW1 INTO NOTCH</text>
+    <text x="0" y="52" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">ANGLE SW1 INTO NOTCH</text>
   `,
   cover: `
     <rect x="-48" y="8" width="96" height="22" rx="6" fill="#fdfaf4" stroke="#121212" stroke-width="2"/>
@@ -68,7 +69,7 @@ const LOUPE = {
     <path d="M-20 -10 L-20 26" fill="none" stroke="#121212" stroke-width="7.5" stroke-linecap="round"/>
     <path d="M-20 -10 L-20 26" fill="none" stroke="#f5f1e8" stroke-width="4.5" stroke-linecap="round"/>
     <path d="M-48 -28h18m-6-5 6 5-6 5" fill="none" stroke="#c94a38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">FOLD VELCRO ON LEFT LUG</text>
+    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">FOLD VELCRO ON LEFT LUG</text>
   `,
   strapR: `
     <rect x="-42" y="-20" width="54" height="20" rx="5" fill="#ffffff" stroke="#121212" stroke-width="2"/>
@@ -78,7 +79,7 @@ const LOUPE = {
     <path d="M20 -10 L20 26" fill="none" stroke="#121212" stroke-width="7.5" stroke-linecap="round"/>
     <path d="M20 -10 L20 26" fill="none" stroke="#f5f1e8" stroke-width="4.5" stroke-linecap="round"/>
     <path d="M48 -28h-18m6-5-6 5 6 5" fill="none" stroke="#c94a38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11">FOLD VELCRO ON RIGHT LUG</text>
+    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11">FOLD VELCRO ON RIGHT LUG</text>
   `,
   testTilt: `
     <g transform="translate(0, -4) rotate(32)">
@@ -87,25 +88,24 @@ const LOUPE = {
       <circle cx="-11" cy="0" r="3.5" fill="#ffd21f"/>
     </g>
     <path d="M-38 -20c-5 8-5 20 0 28M38 -20c5 8 5 20 0 28" fill="none" stroke="#ffd21f" stroke-width="2.6" stroke-linecap="round"/>
-    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Noto Sans Display" font-weight="800" font-size="11.5">RAISE WRIST → BUZZ!</text>
+    <text x="0" y="50" text-anchor="middle" fill="#121212" font-family="Instrument Sans, sans-serif" font-weight="600" font-size="11.5">RAISE WRIST → BUZZ!</text>
   `
 };
 
 export default {
   name: 'Smart Band',
-  subtitle: 'Face-touch wrist buzz alarm · Ages 10–13',
-  category: 'Wearable Tech · Exposed-Tech PCB',
-  shortDesc: 'Face-touch wrist buzz alarm',
-  time: '25 min',
-  age: '10–13 yrs',
+  subtitle: 'Ages 10–13',
+  category: 'Wearable Tech',
+  shortDesc: 'Wristband that buzzes when you reach for your face',
+  age: '10–13',
   level: 'Medium',
   levelDots: 2,
   price: '₹699',
+  kitSoon: true,
   kitImage: 'packaging-03-concept-a.jpg',
   kitImageCaption: 'Bulb 03 · Concept A waterproof matte box · Made in Nagercoil, TN',
   comicUrl: 'comic-3.html',
-  comicLabel: 'Bulb Comic #3',
-  youtubeUrl: 'https://www.youtube.com/watch?v=2M0TTFZJUA0',
+  comicLabel: 'Comic #3',
   testButtonLabel: 'Hold to raise wrist to face',
   testClosedLabel: 'FACE TOUCH — BUZZZ!',
   beepFreq: 165,
@@ -125,7 +125,7 @@ export default {
     root.add(tiltPivot);
 
     const band = createSmartBandExposed();
-    const person = createByggaUpperBody();
+    const person = createWristPerson();
     person.group.visible = false;
     root.add(person.group);
 
@@ -228,15 +228,15 @@ export default {
       },
       steps: [
         {
-          num: 'intro', eyebrow: 'Overview', time: '25 min', title: 'SMART BAND', desc: 'Exposed-Tech PCB face-touch wrist buzz alarm.',
-          hw: null, loupe: null, tab: 'intro',
+          num: 'intro', eyebrow: 'Overview', title: 'SMART BAND', desc: 'Exposed-Tech PCB face-touch wrist buzz alarm.',
+          loupe: null, tab: 'intro',
           cam: [5.4, 3.8, 5.8], target: [0, 0.45, 0], zoom: 0.96, need: [],
           apply: () => { resetBandFull(); }
         },
         {
-          num: '0', eyebrow: 'Parts overview', time: '25 min build', title: 'Check the parts',
-          desc: 'First assemble the entire circuit cleanly on the matte-white PCB on your table—then angle the finished circuit into the 3D-printed watch pod.',
-          hw: null, loupe: null, tab: 'parts',
+          num: '0', eyebrow: 'Parts overview', title: 'Check the parts',
+          desc: 'Check everything is here. You will build the circuit on the table first, then fit it into the watch.',
+          loupe: null, tab: 'parts',
           cam: [5.6, 4.2, 6.0], target: [0, 0.55, 0], zoom: 0.94,
           need: [
             { ico: ICONS.board, name: 'Matte-white Exposed PCB',    sub: 'SW1, 220 Ω & J1 / J2 / J3 sockets', qty: '1×' },
@@ -251,14 +251,13 @@ export default {
           }
         },
         {
-          num: '1', eyebrow: 'Step 1 of 8 · PCB Bench', time: '22 min left', title: 'Slide tilt switch into J1',
-          desc: 'Set the matte-white PCB flat on your table (outside the watch pod). Slide the two stiff steel legs of the SW-520D tilt switch straight into socket J1 until they click.',
-          hw: { ico: ICONS.tilt, qty: '1×' },
+          num: '1', eyebrow: 'Step 1 of 8 · PCB Bench', title: 'Slide tilt switch into J1',
+          desc: 'Lay the circuit board flat on the table. Slide the two legs of the tilt switch into socket J1 until they click.',
           loupe: { art: LOUPE.tilt, anchor: [-0.46, benchPcbY + 0.14, 0.06] }, tab: 'build',
           cam: [3.6, 5.1, 4.0], target: [-0.22, benchPcbY + 0.12, 0.06], zoom: 1.62,
           need: [
-            { ico: ICONS.board, name: 'Matte-white circuit PCB',  sub: 'Lay flat on table first', qty: '1×' },
-            { ico: ICONS.tilt,  name: 'SW-520D ball tilt switch', sub: 'Slide legs straight into J1', qty: '1×' },
+            { ico: ICONS.board, name: 'Circuit board', qty: '1×' },
+            { ico: ICONS.tilt,  name: 'Tilt switch', qty: '1×' },
           ],
           apply: (t) => {
             const e = easeOut(t);
@@ -273,12 +272,11 @@ export default {
           }
         },
         {
-          num: '2', eyebrow: 'Step 2 of 8 · PCB Bench', time: '19 min left', title: 'Snap coin motor plug into J2',
-          desc: 'Slide the keyed 2-pin JST plug sideways into socket J2 until it clicks, then press the 10 mm coin vibration motor flat onto the circular PCB adhesive pad.',
-          hw: { ico: ICONS.motor, qty: '1×' },
+          num: '2', eyebrow: 'Step 2 of 8 · PCB Bench', title: 'Snap coin motor plug into J2',
+          desc: 'Slide the motor plug into socket J2 until it clicks. Press the round motor onto its sticky pad.',
           loupe: { art: LOUPE.motor, anchor: [0.24, benchPcbY + 0.14, 0.42] }, tab: 'build',
           cam: [3.7, 5.1, 4.1], target: [0.22, benchPcbY + 0.14, 0.28], zoom: 1.58,
-          need: [{ ico: ICONS.motor, name: '10 mm coin vibration motor', sub: 'Snap JST sideways into J2', qty: '1×' }],
+          need: [{ ico: ICONS.motor, name: 'Vibration motor', qty: '1×' }],
           apply: (t) => {
             const e = easeOut(t);
             mountStandalone();
@@ -293,12 +291,11 @@ export default {
           }
         },
         {
-          num: '3', eyebrow: 'Step 3 of 8 · PCB Bench', time: '16 min left', title: 'Plug 3 mm Alert LED into J3',
-          desc: 'Push the 3 mm Red/Yellow Alert LED straight down into vertical socket J3—make sure the longer (+) leg goes into the left (+) hole!',
-          hw: { ico: ICONS.wire, qty: '1×' },
+          num: '3', eyebrow: 'Step 3 of 8 · PCB Bench', title: 'Plug 3 mm Alert LED into J3',
+          desc: 'Push the LED straight down into socket J3. The longer leg goes in the left (+) hole.',
           loupe: { art: LOUPE.led, anchor: [-0.56, benchPcbY + 0.22, -0.44] }, tab: 'build',
           cam: [3.6, 5.1, 3.9], target: [-0.35, benchPcbY + 0.20, -0.25], zoom: 1.64,
-          need: [{ ico: ICONS.wire, name: '3 mm Alert LED', sub: 'Long leg (+) → left J3 hole', qty: '1×' }],
+          need: [{ ico: ICONS.wire, name: 'LED', qty: '1×' }],
           apply: (t) => {
             const e = easeOut(t);
             mountStandalone();
@@ -312,12 +309,11 @@ export default {
           }
         },
         {
-          num: '4', eyebrow: 'Step 4 of 8 · PCB Bench', time: '13 min left', title: 'Slide 3V coin cell under clip',
-          desc: 'Slide the silver 3V coin cell horizontally sideways under the metal retaining clip (+ side up). Your entire circuit is now built and ready to test before boxing it up!',
-          hw: { ico: ICONS.coin, qty: '1×' },
+          num: '4', eyebrow: 'Step 4 of 8 · PCB Bench', title: 'Slide 3V coin cell under clip',
+          desc: 'Slide the coin cell sideways under the metal clip, + side up.',
           loupe: { art: LOUPE.coin, anchor: [0.38, benchPcbY + 0.15, -0.22] }, tab: 'build',
           cam: [3.8, 5.1, 4.2], target: [0.22, benchPcbY + 0.14, -0.14], zoom: 1.56,
-          need: [{ ico: ICONS.coin, name: '3V lithium coin cell', sub: 'Slide sideways under clip (+ up)', qty: '1×' }],
+          need: [{ ico: ICONS.coin, name: '3V coin cell', qty: '1×' }],
           apply: (t) => {
             const e = easeOut(t);
             mountStandalone();
@@ -336,14 +332,13 @@ export default {
           }
         },
         {
-          num: '5', eyebrow: 'Step 5 of 8 · Watch Pod', time: '9 min left', title: 'Seat assembled PCB into pod',
-          desc: 'Lift the completed PCB slightly as the warm-white watch pod slides underneath, then angle the Bulb-Yellow ON/OFF switch (SW1) cleanly into the open front bezel notch and seat it flat.',
-          hw: { ico: ICONS.strap, qty: '1×' },
+          num: '5', eyebrow: 'Step 5 of 8 · Watch Pod', title: 'Seat assembled PCB into pod',
+          desc: 'Tilt the board so its yellow switch goes into the front notch first. Then press it flat.',
           loupe: { art: LOUPE.pcbInPod, anchor: [0.10, basePcbY + 0.18, 0.85] }, tab: 'build', animSpeed: 0.62,
           cam: [4.2, 4.4, 4.8], target: [0.04, 1.44, 0.12], zoom: 1.38,
           need: [
-            { ico: ICONS.strap, name: '3D-printed watch pod',   sub: 'Open front notch for SW1', qty: '1×' },
-            { ico: ICONS.board, name: 'Assembled circuit PCB',  sub: 'Insert switch-side first', qty: '1×' },
+            { ico: ICONS.strap, name: 'Watch case', qty: '1×' },
+            { ico: ICONS.board, name: 'Finished circuit board', qty: '1×' },
           ],
           apply: (t) => {
             mountStandalone();
@@ -366,12 +361,11 @@ export default {
           }
         },
         {
-          num: '6', eyebrow: 'Step 6 of 8 · Watch Pod', time: '5 min left', title: 'Snap clear OHP/PET cover',
-          desc: 'Press the crystal-clear PET faceplate flush into the warm-white bezel—the 3 mm Alert LED dome pokes cleanly through its beacon cutout while every PCB trace stays visible.',
-          hw: { ico: ICONS.wire, qty: '1×' },
+          num: '6', eyebrow: 'Step 6 of 8 · Watch Pod', title: 'Snap clear OHP/PET cover',
+          desc: 'Press the clear cover into the frame. The LED pokes through the small hole.',
           loupe: { art: LOUPE.cover, anchor: [-0.25, baseCovY + 0.1, -0.15] }, tab: 'build',
           cam: [4.2, 4.0, 4.5], target: [0, 1.45, 0], zoom: 1.38,
-          need: [{ ico: ICONS.wire, name: 'Clear OHP/PET faceplate', sub: 'With 3.5 mm LED beacon hole', qty: '1×' }],
+          need: [{ ico: ICONS.wire, name: 'Clear cover', qty: '1×' }],
           apply: (t) => {
             const e = easeOut(t);
             mountStandalone();
@@ -383,12 +377,11 @@ export default {
           }
         },
         {
-          num: '7', eyebrow: 'Step 7 of 8 · Watch Pod', time: '2 min left', title: 'Insert U-strap & fold Velcro ends',
-          desc: 'Form a U-shape with your 20 cm double-sided Velcro strip (no buckle needed). Push both ends straight up through the left & right bridge slots, wrap over each bar, and press both ends flat onto the Velcro strap to lock!',
-          hw: { ico: ICONS.strap, qty: '1×' },
+          num: '7', eyebrow: 'Step 7 of 8 · Watch Pod', title: 'Insert U-strap & fold Velcro ends',
+          desc: 'Bend the strap into a U. Push both ends up through the side slots, fold them over and press down.',
           loupe: { art: LOUPE.strapR, anchor: [1.32, 1.32, 0] }, tab: 'build', animSpeed: 0.56,
           cam: [5.4, 2.8, 6.0], target: [0, 0.42, 0], zoom: 0.92,
-          need: [{ ico: ICONS.strap, name: '20 cm double-sided Velcro strip', sub: 'Insert U-ends → fold flat onto strap', qty: '1×' }],
+          need: [{ ico: ICONS.strap, name: 'Velcro strap', qty: '1×' }],
           apply: (t) => {
             resetBandFull();
             if (t < 0.46) {
@@ -399,12 +392,11 @@ export default {
           }
         },
         {
-          num: '8', eyebrow: 'Step 8 of 8 · Field Test', time: 'Ready!', title: 'Raise wrist to test buzz',
-          desc: 'Press and hold on the person—or hold the test button—to raise his arm toward his face. Past 35°, the tilt switch closes, flashing the 3 mm LED and buzzing the Smart Band on his wrist!',
-          hw: { ico: ICONS.tilt, qty: '1×' },
-          loupe: { art: LOUPE.testTilt, anchor: testAnchor }, tab: 'test',
+          num: '8', eyebrow: 'Step 8 of 8 · Field Test', title: 'Raise wrist to test buzz',
+          desc: 'Hold the button to raise the arm. Past 35°, the LED flashes and the band buzzes.',
+          loupe: { art: LOUPE.testTilt, anchor: testAnchor, low: true }, tab: 'test',
           cam: [3.2, 2.2, 3.8], target: [0.12, 1.05, 0.08], zoom: 1.52,
-          need: [{ ico: ICONS.strap, name: 'Wear on dominant wrist', sub: 'Switch SW1 ON · raise > 35°', qty: '1×' }],
+          need: [{ ico: ICONS.strap, name: 'Finished Smart Band', qty: '1×' }],
           apply: (t, { testAmount }) => {
             resetBandFull();
             person.group.visible = true;

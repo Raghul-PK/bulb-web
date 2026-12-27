@@ -4,16 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bulb Comics #2: Save the Kolam! | Bulb</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@700;800&display=swap">
+<meta name="description" content="An overflowing bucket threatens the festival kolam. Read how a clamp-on water alarm saves it." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="OpenGadgets" />
+<meta property="og:title" content="Bulb Comics #2: Save the Kolam!" />
+<meta property="og:description" content="An overflowing bucket threatens the festival kolam. Read how a clamp-on water alarm saves it." />
+<meta property="og:url" content="https://opengadgets.online/comic-2.html" />
+<meta property="og:image" content="https://opengadgets.online/og/comic-2.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Cover of Bulb Comics #2: Save the Kolam!" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="brand-palette.css" />
 <link rel="stylesheet" href="brand-typography.css" />
 <style>
-:root{
-  --page:#f5f4f0; --paper:#ffffff; --sunk:#eceae2;
-  --manga-bg:#f8f4e8;
-  --ink:#121212; --ink-2:#52514d; --ink-3:#8c8982;
-  --line:#e4e1d8; --line-2:#d4d0c5;
-  --accent:#ffd21f; --accent-red:#e0453a; --water:#38bdf8;
-}
 *{box-sizing:border-box}
 html,body { font: var(--type-body); letter-spacing: var(--tracking-body); margin:0;padding:0;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased }
 a{color:inherit;text-decoration:none}
@@ -56,93 +61,57 @@ img{display:block;max-width:100%}
 .stage{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-width:0}
 .book{display:flex;justify-content:center;min-width:0;touch-action:pan-y;border-radius:0;overflow:hidden;background:#ffffff;box-shadow:0 0 0 1.5px var(--ink),0 22px 48px -20px rgba(18,18,18,.32);user-select:none;-webkit-user-select:none}
 .pg-slot{position:relative;cursor:pointer;background:#ffffff}
-.pg-img{height:calc(100dvh - 134px);width:auto;max-width:calc((100vw - 148px)/2);aspect-ratio:148.5/210;object-fit:contain;background:#ffffff}
-.book.single .pg-img{max-width:calc(100vw - 128px)}
+.pg-img{height:calc(100dvh - 134px);width:auto;max-width:calc((100vw - 168px)/2);aspect-ratio:148.5/210;object-fit:contain;background:#ffffff}
+.book.single .pg-img{max-width:calc(100vw - 168px)}
 .book .pg-slot + .pg-slot::before{content:"";position:absolute;inset:0 auto 0 0;width:22px;pointer-events:none;background:linear-gradient(90deg,rgba(18,18,18,.22),rgba(18,18,18,.04) 45%,transparent)}
-.nav{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);font-size:1.45rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:border-color .15s,background .15s,transform .12s}
+.nav{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);font:var(--type-action);cursor:pointer;display:grid;place-items:center;transition:border-color .15s,background .15s,transform .12s}
 .nav:hover:not(:disabled){border-color:var(--ink);background:var(--accent);transform:scale(1.05)}
 .nav:disabled{opacity:.28;cursor:default}
+.nav-lbl{display:none}
+.site-head :is(a,button):focus-visible,#app :is(a,button):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
-.spread-foot { font: var(--type-status); letter-spacing: normal; display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--ink-2) }
-.pg-badge{padding:4px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line-2);font-variant-numeric:tabular-nums;color:var(--ink)}
-.hint-kbd { font: var(--type-detail); letter-spacing: normal; color:var(--ink-3) }
+.hint-kbd { font: var(--type-detail); letter-spacing: normal; color:var(--ink-3); margin:0 }
+
+/* Shown after the last page */
+.comic-end{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.comic-end .tb-pill{height:44px;padding:0 18px}
 
 .scroll-wrap{max-width:740px;margin:0 auto;padding:18px 12px 48px;display:flex;flex-direction:column;gap:18px;align-items:center}
 .scroll-page{width:100%;border-radius:0;overflow:hidden;background:#ffffff;box-shadow:0 0 0 1.5px var(--ink),0 14px 34px -18px rgba(18,18,18,.28);position:relative}
 .scroll-page img{width:100%;height:auto;aspect-ratio:148.5/210;object-fit:contain;background:#ffffff}
-.scroll-num { font: var(--type-status); letter-spacing: normal; position:absolute;bottom:10px;right:10px;padding:2px 9px;border-radius:999px;background:rgba(18,18,18,.78);color:#fff; }
 
-/* Interactive Water Overflow Finale */
-.finale-card{width:100%;max-width:716px;margin:8px auto 0;background:var(--manga-bg);border:2.5px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
-.finale-head{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.finale-kicker{display:inline-block;padding:2px 9px;border-radius:4px;background:var(--accent);color:var(--ink);font-family:var(--comic);font-size:14px;letter-spacing:.06em}
-.finale-title { font: var(--type-comic-title); letter-spacing: var(--tracking-comic); color:#fff;margin:2px 0 0 }
-.sound-btn{height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:var(--type-nav);letter-spacing:normal;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.sound-btn.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-
-.finale-body{padding:18px;display:grid;gap:16px}
-.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
-.water-ctrl{
-  border:2.5px solid var(--ink);border-radius:8px;background:#fff;padding:16px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:12px;position:relative;
-}
-.level-label{font-family:var(--comic);font-size:22px;letter-spacing:.05em}
-.water-slider{width:100%;accent-color:var(--ink);cursor:pointer;height:28px}
-.beep-burst{
-  position:absolute;top:-12px;right:-8px;padding:4px 12px;background:var(--accent-red);color:var(--accent);
-  border:2.5px solid var(--ink);font-family:var(--comic);font-size:22px;letter-spacing:.06em;
-  transform:rotate(7deg) scale(0);transition:transform .12s cubic-bezier(.3,1.5,.5,1);pointer-events:none;
-}
-.water-ctrl.tripped .beep-burst{transform:rotate(7deg) scale(1)}
-
-.circuit-box{border:2.5px solid var(--ink);border-radius:8px;background:#16161c;color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.circuit-pill{align-self:flex-start;padding:2px 10px;border-radius:4px;font-family:var(--comic);font-size:15px;letter-spacing:.06em;background:#fff;color:var(--ink)}
-.circuit-box.closed .circuit-pill{background:var(--accent);color:var(--ink)}
-.circuit-svg{width:100%;height:auto;display:block}
-.circuit-svg .spark-layer{opacity:0;transition:opacity .08s}
-.circuit-box.closed .circuit-svg .spark-layer{opacity:1}
-.circuit-note { font: var(--type-detail); letter-spacing: normal; color:#d6d3ca; }
-
-.finale-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1.5px dashed var(--line-2)}
-.cta-main { font: var(--type-action); letter-spacing: normal; display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;border:2px solid var(--ink);transition:all .15s }
-.cta-main:hover{background:var(--accent);color:var(--ink)}
-.cta-sec { font: var(--type-action); letter-spacing: normal; display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line-2) }
-.cta-sec:hover{border-color:var(--ink)}
-
-.drawer-bg{position:fixed;inset:0;z-index:60;background:rgba(18,18,18,.55);display:none;place-items:center;padding:16px}
-.drawer-bg.open{display:grid}
-.drawer{width:min(820px,100%);max-height:86dvh;overflow:auto;background:var(--page);border:2px solid var(--ink);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:18px}
-.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.drawer-top h2 { font: var(--type-card); letter-spacing: var(--tracking-card); margin:0; }
-.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px}
-.thumb{background:var(--paper);border:1.5px solid var(--line-2);border-radius:10px;padding:6px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:grid;gap:6px;transition:transform .12s,border-color .12s}
-.thumb:hover{transform:translateY(-2px);border-color:var(--ink)}
-.thumb.cur{border-color:var(--ink);background:#fff9dc;box-shadow:0 0 0 1.5px var(--ink)}
-.thumb img{width:100%;aspect-ratio:148.5/210;object-fit:contain;border-radius:0;background:#ffffff;border:1px solid var(--line)}
-.thumb small { font: var(--type-status); letter-spacing: normal; color:var(--ink-2); }
 
 @media (max-width:760px){
   .site-head{height:54px;padding:0 10px;gap:6px}
   .prog-track{top:54px}
 
   .head-sub,.hint-kbd { display:none }
-  .tb-pill { height:31px;padding:0 10px; }
-  .mode-btn { height:26px;padding:0 9px; }
+  .tb-pill { height:36px;padding:0 12px; }
+  .mode-btn { height:32px;padding:0 10px; }
   .spread-wrap{padding:10px 8px 18px;min-height:calc(100dvh - 57px)}
   .stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .book{grid-column:1/-1;order:1;width:100%}
   .book.single .pg-img,.pg-img{width:100%;max-width:100%;height:auto;max-height:calc(100dvh - 160px);object-fit:contain}
-  .nav{width:100%;height:44px;border-radius:999px;font-size:1.4rem}
+  .nav{width:100%;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .nav-lbl{display:inline}
+  .comic-end{width:100%}
+  .comic-end .tb-pill{flex:1 1 100%;justify-content:center;height:48px}
   #prev{order:2}
   #next{order:3;background:var(--ink);color:#fff;border-color:var(--ink)}
   #next:disabled{background:var(--paper);color:var(--ink);border-color:var(--line-2)}
-  .sim-grid{grid-template-columns:1fr}
-  .finale-body{padding:14px}
 }
-@media (max-width: 460px){
-  .site-head{height:88px;flex-wrap:wrap;align-content:center;row-gap:3px}
-  .head-left,.head-right{width:100%}
-  .prog-track{top:88px}
+/* The guide link moves to the end of the comic on narrow phones */
+@media (max-width: 560px){
+  .head-right .tb-pill.dark{display:none}
+}
+@media (max-width: 374px){
+  .head-left{gap:7px}
+  .head-right{gap:5px}
+  .tb-pill{padding:0 9px}
+  .mode-btn{padding:0 7px}
+}
+@media (max-width: 345px){
+  .head-title{display:none}
 }
 </style>
 </head>
@@ -155,7 +124,7 @@ img{display:block;max-width:100%}
     </a>
     <div>
       <div class="head-title">Bulb Comics #2</div>
-      <div class="head-sub">Save the Kolam! · Water Overflow Alarm</div>
+      <div class="head-sub">Save the Kolam! · Water Alarm</div>
     </div>
   </div>
   <div class="head-right">
@@ -163,8 +132,7 @@ img{display:block;max-width:100%}
       <button class="mode-btn" id="btn-spread" type="button">Spread</button>
       <button class="mode-btn" id="btn-scroll" type="button">Scroll</button>
     </div>
-    <button class="tb-pill" id="btn-pages" type="button">Pages</button>
-    <a href="build.html?project=water-alarm" class="tb-pill dark">3D guide →</a>
+    <a href="build.html?project=water-alarm" class="tb-pill dark">Free build guide →</a>
   </div>
 </header>
 
@@ -172,168 +140,41 @@ img{display:block;max-width:100%}
 
 <main id="app"></main>
 
-<div class="drawer-bg" id="drawer" aria-hidden="true">
-  <div class="drawer" role="dialog" aria-label="Jump to page">
-    <div class="drawer-top">
-      <h2>Bulb Comics #2 · Pages</h2>
-      <button class="tb-pill" id="drawer-close" type="button">Close ✕</button>
-    </div>
-    <div class="thumb-grid" id="thumb-grid"></div>
-  </div>
-</div>
-
 <script>
 const PAGES = [
-  { n: 1,  title: "Cover · Save the Kolam!",           src: "comic-02-manga/page-01.jpg?v=20261216" },
-  { n: 2,  title: "Cold Open · Festival Morning",       src: "comic-02-manga/page-02.jpg?v=20261216" },
-  { n: 3,  title: "The Stakes · Guests at 10 A.M.",     src: "comic-02-manga/page-03.jpg?v=20261216" },
-  { n: 4,  title: "Testing 3 Water-Watch Ideas!",       src: "comic-02-manga/page-04.jpg?v=20261216" },
-  { n: 5,  title: "Eureka · Two Sliding Jaws!",         src: "comic-02-manga/page-05.jpg?v=20261216" },
-  { n: 6,  title: "Build Mode! · X-Ray Cutaway",        src: "comic-02-manga/page-06.jpg?v=20261216" },
-  { n: 7,  title: "9:30 A.M. · Guard on Duty",          src: "comic-02-manga/page-07.jpg?v=20261216" },
-  { n: 8,  title: "Rising Water · Suspense",            src: "comic-02-manga/page-08.jpg?v=20261216" },
-  { n: 9,  title: "The Impact Splash! · Not One Drop!", src: "comic-02-manga/page-09.jpg?v=20261216" },
-  { n: 10, title: "Payoff · Kolam Saved!",              src: "comic-02-manga/page-10.jpg?v=20261216" },
-  { n: 11, title: "Bonus · 3 Secret Hacks",             src: "comic-02-manga/page-11.jpg?v=20261216" },
-  { n: 12, title: "Finale · Next Issue Teaser",         src: "comic-02-manga/page-12.jpg?v=20261216" }
+  { n: 1,  title: "Cover · Save the Kolam!",           src: "comic-02-manga/page-01.webp?v=20261216" },
+  { n: 2,  title: "Cold Open · Festival Morning",       src: "comic-02-manga/page-02.webp?v=20261216" },
+  { n: 3,  title: "The Stakes · Guests at 10 A.M.",     src: "comic-02-manga/page-03.webp?v=20261216" },
+  { n: 4,  title: "Testing 3 Water-Watch Ideas!",       src: "comic-02-manga/page-04.webp?v=20261216" },
+  { n: 5,  title: "Eureka · Two Sliding Jaws!",         src: "comic-02-manga/page-05.webp?v=20261216" },
+  { n: 6,  title: "Build Mode! · X-Ray Cutaway",        src: "comic-02-manga/page-06.webp?v=20261216" },
+  { n: 7,  title: "9:30 A.M. · Guard on Duty",          src: "comic-02-manga/page-07.webp?v=20261216" },
+  { n: 8,  title: "Rising Water · Suspense",            src: "comic-02-manga/page-08.webp?v=20261216" },
+  { n: 9,  title: "The Impact Splash! · Not One Drop!", src: "comic-02-manga/page-09.webp?v=20261216" },
+  { n: 10, title: "Payoff · Kolam Saved!",              src: "comic-02-manga/page-10.webp?v=20261216" },
+  { n: 11, title: "Bonus · 3 Secret Hacks",             src: "comic-02-manga/page-11.webp?v=20261216" },
+  { n: 12, title: "Finale · Next Issue Teaser",         src: "comic-02-manga/page-12.webp?v=20261216" }
 ];
 
 const isMobile = () => matchMedia("(max-width: 760px)").matches;
 let mode = isMobile() ? "scroll" : "spread";
-let idx = 0;
-let soundOn = true;
-let audioCtx = null, osc = null, gain = null;
-
-function startBeep(){
-  if(!soundOn || osc) return;
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === "suspended") audioCtx.resume();
-    osc = audioCtx.createOscillator();
-    gain = audioCtx.createGain();
-    osc.type = "square";
-    osc.frequency.value = 2400;
-    gain.gain.value = 0.05;
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-  }catch(_){}
-}
-function stopBeep(){
-  try{ if(osc){ osc.stop(); osc.disconnect(); osc = null; } }catch(_){}
-  try{ if(gain){ gain.disconnect(); gain = null; } }catch(_){}
-}
-
-function finaleHTML(){
-  return `
-  <section class="finale-card" aria-label="Interactive Water Overflow Alarm">
-    <div class="finale-head">
-      <div>
-        <span class="finale-kicker">INTERACTIVE BONUS</span>
-        <div class="finale-title">FILL THE BUCKET · TEST THE TRANSISTOR!</div>
-      </div>
-      <button class="sound-btn ${soundOn ? "on" : ""}" id="sound-toggle" type="button">
-        ${soundOn ? "🔊 Sound ON" : "🔇 Sound OFF"}
-      </button>
-    </div>
-    <div class="finale-body">
-      <div class="sim-grid">
-        <div class="water-ctrl" id="water-ctrl">
-          <span class="beep-burst">BEEEEEEP!!</span>
-          <div>
-            <div class="level-label">WATER LEVEL: <span id="lvl-pct">35%</span></div>
-            <div style="font-size:12.5px;color:#52514d;margin-top:4px">Slide right to fill the bucket until water touches the twin steel probes (80%).</div>
-          </div>
-          <input class="water-slider" id="water-slider" type="range" min="10" max="100" value="35">
-        </div>
-        <div class="circuit-box" id="circuit-box">
-          <span class="circuit-pill" id="circuit-pill">WATER LOW = SILENT</span>
-          <svg class="circuit-svg" viewBox="0 0 260 116" aria-hidden="true">
-            <!-- bucket outline -->
-            <path d="M24 24 L36 104 H124 L136 24" fill="none" stroke="#fff" stroke-width="2.5"/>
-            <!-- rising water -->
-            <rect id="water-rect" x="34" y="76" width="92" height="27" fill="#38bdf8" opacity="0.72"/>
-            <!-- Bulb-Yellow Flex-Jaw Clamp -->
-            <rect x="118" y="16" width="24" height="16" rx="3" fill="#ffd21f" stroke="#121212" stroke-width="1.5"/>
-            <!-- twin steel probes -->
-            <line x1="104" y1="22" x2="104" y2="48" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/>
-            <line x1="114" y1="22" x2="114" y2="48" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/>
-            <!-- wire to BC547 dock -->
-            <path d="M138 24 H184 V56" fill="none" stroke="#ffd21f" stroke-width="2.2"/>
-            <!-- MDF Alarm Dock -->
-            <rect x="164" y="56" width="76" height="46" rx="5" fill="#d9be92" stroke="#fff" stroke-width="1.5"/>
-            <text x="202" y="84" fill="#121212" font-size="11" font-weight="800" text-anchor="middle" font-family="sans-serif">BC547</text>
-            <!-- Red Alert LED -->
-            <circle id="led-dot" cx="202" cy="50" r="8" fill="#7f1d1d" stroke="#fff" stroke-width="1.5"/>
-            <g class="spark-layer">
-              <circle cx="202" cy="50" r="15" fill="#ef4444" opacity="0.5"/>
-              <circle cx="202" cy="50" r="8" fill="#ff3b3b"/>
-              <path d="M104 48 L109 42 L114 48" fill="none" stroke="#ffd21f" stroke-width="2.5"/>
-              <circle cx="202" cy="79" r="30" fill="none" stroke="#ffd21f" stroke-width="2" stroke-dasharray="5 4"/>
-            </g>
-          </svg>
-          <div class="circuit-note" id="circuit-note">Twin SS304 probes wait above the water line.</div>
-        </div>
-      </div>
-      <div class="finale-actions">
-        <a href="build.html?project=water-alarm" class="cta-main">Build It For Real in 3D →</a>
-        <a href="bulb/" class="cta-sec">← All Bulb Kits</a>
-      </div>
-    </div>
-  </section>`;
-}
-
-function bindFinale(){
-  const slider = document.getElementById("water-slider");
-  const ctrl = document.getElementById("water-ctrl");
-  const box = document.getElementById("circuit-box");
-  const pill = document.getElementById("circuit-pill");
-  const note = document.getElementById("circuit-note");
-  const pctEl = document.getElementById("lvl-pct");
-  const rect = document.getElementById("water-rect");
-  const snd = document.getElementById("sound-toggle");
-  if(!slider || !box) return;
-
-  const update = () => {
-    const v = Number(slider.value);
-    pctEl.textContent = v + "%";
-    const h = Math.round((v / 100) * 74);
-    rect.setAttribute("y", String(103 - h));
-    rect.setAttribute("height", String(h));
-    const tripped = v >= 80;
-    ctrl.classList.toggle("tripped", tripped);
-    box.classList.toggle("closed", tripped);
-    if(tripped){
-      pill.textContent = "PROBES WET = 100× BOOST!";
-      note.innerHTML = "Tiny water signal triggers <strong>BC547 transistor</strong> → Red LED + buzzer fire!";
-      startBeep();
-    }else{
-      pill.textContent = "WATER LOW = SILENT";
-      note.innerHTML = "Twin SS304 probes wait above the water line.";
-      stopBeep();
-    }
-  };
-  slider.addEventListener("input", update);
-  if(snd){
-    snd.onclick = () => {
-      soundOn = !soundOn;
-      if(!soundOn) stopBeep(); else if(Number(slider.value) >= 80) startBeep();
-      snd.classList.toggle("on", soundOn);
-      snd.textContent = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF";
-    };
-  }
-  update();
-}
+let idx = 0; // 0-based page index for spread mode
 
 function getSpread(i){
-  if(i >= PAGES.length) return ["finale"];
   if(isMobile() || i === 0) return [i];
   const start = i % 2 === 1 ? i : i - 1;
   return start + 1 < PAGES.length ? [start, start + 1] : [start];
 }
 
+function endHTML(){
+  return `
+    <nav class="comic-end" aria-label="What to do next">
+      <a class="tb-pill dark" href="comic-3.html">Next comic: Don’t Touch Your Face! →</a>
+      <a class="tb-pill" href="build.html?project=water-alarm">Free build guide</a>
+    </nav>`;
+}
+
 function render(){
-  stopBeep();
   const app = document.getElementById("app");
   const prog = document.getElementById("prog");
   document.getElementById("btn-spread").classList.toggle("on", mode === "spread");
@@ -343,52 +184,36 @@ function render(){
     app.innerHTML = `
       <div class="scroll-wrap">
         ${PAGES.map(p => `
-          <figure class="scroll-page" id="pg-${p.n}" style="margin:0">
+          <figure class="scroll-page" style="margin:0">
             <img src="${p.src}" alt="Page ${p.n}: ${p.title}" loading="${p.n <= 2 ? "eager" : "lazy"}">
-            <figcaption class="scroll-num">${p.n} / ${PAGES.length}</figcaption>
           </figure>
         `).join("")}
-        ${finaleHTML()}
+        ${endHTML()}
       </div>`;
-    bindFinale();
     updateScrollProg();
     return;
   }
 
   const sp = getSpread(idx);
-  const isFinale = sp[0] === "finale";
-  const pct = isFinale ? 100 : ((sp[sp.length - 1] + 1) / (PAGES.length + 1)) * 100;
+  const last = sp[sp.length - 1] === PAGES.length - 1;
+  const pct = ((sp[sp.length - 1] + 1) / PAGES.length) * 100;
   prog.style.width = pct.toFixed(1) + "%";
-
-  const label = isFinale
-    ? "Interactive Transistor Finale"
-    : sp.length === 2
-      ? `Pages ${PAGES[sp[0]].n}–${PAGES[sp[1]].n} of ${PAGES.length}`
-      : `Page ${PAGES[sp[0]].n} of ${PAGES.length} · ${PAGES[sp[0]].title}`;
 
   app.innerHTML = `
     <div class="spread-wrap">
       <div class="stage">
-        <button class="nav" id="prev" aria-label="Previous page" ${!isFinale && sp[0] === 0 ? "disabled" : ""}>‹</button>
-        ${isFinale
-          ? finaleHTML()
-          : `<div class="book ${sp.length === 1 ? "single" : ""}" id="book">
-              ${sp.map((k, pos) => `
-                <div class="pg-slot" data-dir="${sp.length === 2 ? (pos === 0 ? -1 : 1) : 1}">
-                  <img class="pg-img" src="${PAGES[k].src}" alt="Page ${PAGES[k].n}: ${PAGES[k].title}">
-                </div>
-              `).join("")}
-            </div>`
-        }
-        <button class="nav" id="next" aria-label="Next page" ${isFinale ? "disabled" : ""}>›</button>
+        <button class="nav" id="prev" aria-label="Previous page" ${sp[0] === 0 ? "disabled" : ""}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="nav-lbl">Previous</span></button>
+        <div class="book ${sp.length === 1 ? "single" : ""}" id="book">
+          ${sp.map((k, pos) => `
+            <div class="pg-slot" data-dir="${sp.length === 2 ? (pos === 0 ? -1 : 1) : 1}">
+              <img class="pg-img" src="${PAGES[k].src}" alt="Page ${PAGES[k].n}: ${PAGES[k].title}">
+            </div>
+          `).join("")}
+        </div>
+        <button class="nav" id="next" aria-label="Next page" ${last ? "disabled" : ""}><span class="nav-lbl">Next</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <div class="spread-foot">
-        <span class="pg-badge">${label}</span>
-        <span class="hint-kbd">Use ← → keys or click page to turn</span>
-      </div>
+      ${last ? endHTML() : `<p class="hint-kbd">Use ← → keys or click page to turn</p>`}
     </div>`;
-
-  if(isFinale) bindFinale();
 
   document.getElementById("prev").onclick = () => step(-1);
   document.getElementById("next").onclick = () => step(1);
@@ -408,9 +233,9 @@ function render(){
 
 function step(dir){
   const sp = getSpread(idx);
-  if(sp[0] === "finale"){ if(dir < 0) idx = PAGES.length - 1; }
-  else if(dir > 0){ idx = Math.min(PAGES.length, sp[sp.length - 1] + 1); }
-  else { idx = Math.max(0, sp[0] - 1); }
+  idx = dir > 0
+    ? Math.min(PAGES.length - 1, sp[sp.length - 1] + 1)
+    : Math.max(0, sp[0] - 1);
   render();
 }
 
@@ -428,32 +253,6 @@ document.addEventListener("keydown", e => {
   if(e.key === "ArrowRight") step(1);
   if(e.key === "ArrowLeft") step(-1);
 });
-
-const drawer = document.getElementById("drawer");
-const thumbGrid = document.getElementById("thumb-grid");
-function openDrawer(){
-  const sp = getSpread(idx);
-  thumbGrid.innerHTML = PAGES.map((p, k) => `
-    <button class="thumb ${mode === "spread" && sp.includes(k) ? "cur" : ""}" data-k="${k}" type="button">
-      <img src="${p.src}" alt="Page ${p.n}" loading="lazy">
-      <small>P${p.n} · ${p.title}</small>
-    </button>
-  `).join("");
-  thumbGrid.querySelectorAll(".thumb").forEach(btn => {
-    btn.onclick = () => {
-      const k = Number(btn.dataset.k);
-      closeDrawer();
-      if(mode === "scroll") document.getElementById("pg-" + PAGES[k].n)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      else { idx = k; render(); }
-    };
-  });
-  drawer.classList.add("open");
-  drawer.setAttribute("aria-hidden", "false");
-}
-function closeDrawer(){ drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); }
-document.getElementById("btn-pages").onclick = openDrawer;
-document.getElementById("drawer-close").onclick = closeDrawer;
-drawer.onclick = e => { if(e.target === drawer) closeDrawer(); };
 
 let lastMob = isMobile();
 window.addEventListener("resize", () => { if(isMobile() !== lastMob){ lastMob = isMobile(); if(mode === "spread") render(); } });

@@ -3,19 +3,26 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>OG · Bulb 3D Build Guide</title>
+<title>Free build guide | Bulb</title>
+<meta name="description" content="Free step-by-step 3D guides for building Bulb gadgets with your own parts." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="OpenGadgets" />
+<meta property="og:title" content="Bulb free build guides" />
+<meta property="og:description" content="Free step-by-step 3D guides for building Bulb gadgets with your own parts." />
+<meta property="og:url" content="https://opengadgets.online/build.html" />
+<meta property="og:image" content="https://opengadgets.online/og/build.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="3D drawing of the Burglar Alarm" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23121212'/%3E%3Cg transform='translate(4.8 4.8) scale(0.6)'%3E%3Cpath d='M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z' fill='%23ffd21f'/%3E%3Crect x='9.5' y='18.2' width='5' height='1.4' rx='0.7' fill='%23ffd21f'/%3E%3Crect x='10.5' y='20.4' width='3' height='1.3' rx='0.65' fill='%23ffd21f'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand-palette.css" />
 <link rel="stylesheet" href="brand-typography.css" />
 <style>
   :root {
-    --page: #f5f4f0; --paper: #ffffff; --sunk: #f2f0eb;
-    --ink: #121212; --ink-2: #52514d; --ink-3: #8c8982;
-    --line: #eae8e2; --line-2: #d8d5cd;
-    --accent: #ffd21f; --miss: #c8371d;
-
     --ease: cubic-bezier(.22, 1, .36, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,34 +70,36 @@
   .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .tb-ico { width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
   .tb-ico:hover { background: rgba(18,18,18,0.06); }
-  .tb-pill {
-    font: var(--type-nav);
-    letter-spacing: normal;
-    height: 34px; padding: 0 13px; border-radius: 999px;
-    border: 1px solid var(--line-2); background: var(--paper);
-      display: inline-flex; align-items: center; gap: 6px;
-  }
-  .tb-pill:hover { border-color: var(--ink); }
 
   /* Split Workspace */
   .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 12px; }
   .stage-card { position: relative; background: var(--paper); border-radius: 24px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
   #stage-canvas { position: absolute; inset: 0; cursor: grab; }
   #stage-canvas:active { cursor: grabbing; }
-  #stage-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; transition: opacity 0.25s var(--ease); }
+  #stage-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.25s var(--ease); }
 
   .stage-corner { position: absolute; top: 22px; left: 28px; z-index: 7; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-  .big-num { font-family: var(--display); font-weight: 800; font-size: 68px; line-height: 0.88; letter-spacing: -0.055em; }
+  .big-num { font: 600 68px/0.88 var(--headline); letter-spacing: -0.055em; }
   .big-num.is-parts { font-size: 40px; }
-  .hw-box { width: 58px; padding: 8px 6px 7px; border-radius: 13px; background: var(--paper); border: 1.5px solid var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .hw-box.hidden { display: none; }
-  .hw-qty { font-family: var(--display); font-weight: 800; font-size: 13.5px; line-height: 1; }
 
   .stage-controls { position: absolute; left: 20px; bottom: 18px; z-index: 8; display: flex; align-items: center; gap: 7px; }
   .sc-btn { font: var(--type-nav); letter-spacing: normal; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--paper); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .sc-btn.sq { width: 34px; padding: 0; }
   .sc-btn:hover { border-color: var(--ink); }
   .sc-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Hands-on model controls (Overview) */
+  .play-note { position: absolute; top: 20px; left: 24px; right: 24px; z-index: 7; pointer-events: none; text-align: center; font: var(--type-status); color: var(--ink-2); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 8px #fff; }
+  .play-bar { position: absolute; left: 20px; right: 20px; bottom: 18px; z-index: 8; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+  .play-bar > * { pointer-events: auto; }
+  .play-note[hidden], .play-bar[hidden] { display: none; }
+  .play-bar .sc-btn { height: 40px; touch-action: none; }
+  .play-bar .sc-btn.sq { width: 40px; }
+  .play-apart { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--paper); font: var(--type-nav); white-space: nowrap; }
+  .play-apart input { width: 150px; min-width: 0; accent-color: var(--ink); }
+  .play-bar :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .hover-tip.no-letter { padding-left: 12px; }
+  .hover-tip.no-letter .hover-tip-letter { display: none; }
 
   .check-flash { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 12; opacity: 0; transform: scale(0.75); transition: opacity 0.2s var(--ease), transform 0.26s var(--ease); }
   .check-flash.show { opacity: 1; transform: scale(1); }
@@ -117,7 +126,7 @@
     display: inline-flex; align-items: center; gap: 7px;
     padding: 5px 12px 5px 6px; border-radius: 999px;
     background: var(--ink); color: #ffffff;
-    font-size: 13px; font-weight: 600; white-space: nowrap;
+    font: var(--type-status); white-space: nowrap;
     box-shadow: 0 8px 20px rgba(18,18,18,0.22);
     transform: translate(12px, -50%);
     opacity: 0; transition: opacity 0.14s var(--ease);
@@ -126,7 +135,7 @@
   .hover-tip-letter {
     width: 20px; height: 20px; border-radius: 50%;
     background: #ffffff; color: var(--ink);
-    font-family: var(--display); font-weight: 800; font-size: 11.5px;
+    font: 600 .75rem/1 var(--headline);
     display: grid; place-items: center;
   }
 
@@ -137,13 +146,13 @@
   .intro-block { display: none; flex-direction: column; gap: 18px; }
   .intro-block.show { display: flex; }
   .intro-cat { font: var(--type-detail); letter-spacing: normal; color: var(--ink-3); }
-  .intro-h1 { font: var(--type-product); font-size: clamp(1.625rem, 3.55vw, 2.25rem); letter-spacing: var(--tracking-heading); margin-top: -12px; }
+  .intro-h1 { font: var(--type-section); letter-spacing: var(--tracking-heading); margin-top: -12px; }
   .intro-sub { font: var(--type-body); letter-spacing: var(--tracking-body); color: var(--ink-2); margin-top: -10px; }
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .stat-cell { padding: 12px 13px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
   .stat-cell:first-child { border-left: 0; }
   .stat-k { font: var(--type-detail); letter-spacing: normal; color: var(--ink-3); display: flex; align-items: center; gap: 5px; }
-  .stat-v { font-family: var(--display); font-weight: 800; font-size: 15.5px; }
+  .stat-v { font: 600 1rem/1.4 var(--headline); }
   .stat-dots { display: inline-flex; gap: 3px; }
   .stat-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
   .stat-dots i.on { background: var(--ink); }
@@ -158,7 +167,7 @@
     transition: transform 0.14s var(--ease), filter 0.14s;
   }
   .cta-buy:hover { filter: brightness(0.96); transform: translateY(-1px); }
-  .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cta-row { display: grid; }
   .cta-sec {
     font: var(--type-action);
     letter-spacing: normal;
@@ -168,21 +177,22 @@
     transition: border-color 0.15s, background 0.15s, transform 0.14s var(--ease);
   }
   .cta-sec:hover { border-color: var(--ink); background: var(--paper); transform: translateY(-1px); }
-  .intro-note { font: var(--type-detail); letter-spacing: normal; color: var(--ink-3); }
 
   .step-block { display: flex; flex-direction: column; gap: 20px; }
   .step-block.hidden { display: none; }
-  .side-eyebrow { display: flex; align-items: center; justify-content: space-between; }
-  .step-of { font: var(--type-detail); letter-spacing: normal; color: var(--ink-3); }
-  .time-pill { font: var(--type-status); letter-spacing: normal; color: var(--ink-2); background: var(--sunk); padding: 4px 10px; border-radius: 999px; }
   .side-head-block { display: flex; flex-direction: column; gap: 8px; margin-top: -8px; }
   .side-title { font: var(--type-section); letter-spacing: var(--tracking-heading); }
   .side-desc { font: var(--type-body); letter-spacing: var(--tracking-body); color: var(--ink-2); }
+  .side-desc:empty, .side-list:empty { display: none; }
+  .side-list { list-style: none; counter-reset: n; margin: 4px 0; padding: 0; display: flex; flex-direction: column; }
+  .side-list li { counter-increment: n; display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font: var(--type-body); letter-spacing: var(--tracking-body); color: var(--ink); }
+  .side-list li:first-child { border-top: 0; }
+  .side-list li::before { content: counter(n); flex: 0 0 14px; font: 600 .875rem/1.7 var(--headline); color: var(--ink-3); }
 
   .test-box { display: none; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--sunk); }
   .test-box.show { display: flex; }
-  .circuit-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-  .circuit-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line-2); font-size: 11.5px; }
+  .circuit-row { display: flex; align-items: center; justify-content: space-between; font: var(--type-status); color: var(--ink-2); }
+  .circuit-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line-2); font: var(--type-small); }
   .circuit-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
   .circuit-pill.closed { background: #fdecea; color: var(--miss); border-color: #f4beb6; }
   .circuit-pill.closed i { background: var(--miss); }
@@ -192,20 +202,18 @@
 
   .sec-lbl { font: var(--type-status); letter-spacing: normal; color: var(--ink-3); margin-bottom: 8px; }
   .need-table { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .need-table.compact { display: flex; flex-wrap: wrap; gap: 8px; border: 0; border-radius: 0; overflow: visible; }
+  .need-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px 7px 9px; border: 1px solid var(--line); border-radius: 999px; font: var(--type-status); color: var(--ink); }
+  .need-chip svg { width: 20px; height: 20px; flex: 0 0 auto; }
+  .need-chip b { font: 600 .875rem/1.4 var(--headline); color: var(--ink-3); }
   .need-row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-top: 1px solid var(--line); background: var(--paper); }
   .need-row:first-child { border-top: 0; }
   .need-ico { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; }
   .need-info { flex: 1; min-width: 0; }
-  .need-name { font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+  .need-name { font: var(--type-action); }
   .need-sub { font: var(--type-detail); letter-spacing: normal; color: var(--ink-3); margin-top: 2px; }
-  .need-qty { font-family: var(--display); font-weight: 800; font-size: 14.5px; }
+  .need-qty { font: 600 .875rem/1.4 var(--headline); }
 
-  .upnext-wrap.hidden { display: none; }
-  .upnext { background: var(--sunk); border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
-  .upnext:hover { background: #eae7df; }
-  .upnext-left { display: flex; align-items: center; gap: 12px; }
-  .upnext-num { font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 1; }
-  .upnext-title { font-size: 14px; font-weight: 600; }
 
   .side-foot { padding: 14px 20px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
   .back-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--sunk); display: grid; place-items: center; flex: 0 0 auto; }
@@ -229,8 +237,8 @@
   .sg-card:hover { border-color: var(--ink); }
   .sg-card.current { background: var(--sunk); border-color: var(--ink); border-width: 2px; }
   .sg-top { display: flex; align-items: center; justify-content: space-between; }
-  .sg-n { font-family: var(--display); font-weight: 800; font-size: 19px; }
-  .sg-done { width: 19px; height: 19px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; display: grid; place-items: center; }
+  .sg-n { font: var(--type-card); }
+  .sg-done { width: 19px; height: 19px; border-radius: 50%; background: var(--ink); color: #fff; font: var(--type-small); display: grid; place-items: center; }
   .sg-title { font: var(--type-nav); letter-spacing: normal; }
 
   @media (max-width: 960px) {
@@ -245,7 +253,6 @@
     .stepper { justify-content: flex-start; gap: 14px; }
     .st-btn { padding: 5px 0; }
     .top-right { gap: 4px; }
-    .tb-pill { display: none; }
 
     .workspace {
       grid-template-columns: 1fr;
@@ -257,19 +264,16 @@
     .stage-corner { top: 12px; left: 14px; gap: 8px; }
     .big-num { font-size: 42px; }
     .big-num.is-parts { font-size: 28px; }
-    .hw-box { width: 46px; padding: 5px 4px; border-radius: 10px; gap: 2px; }
-    .hw-box svg { width: 18px; height: 18px; }
-    .hw-qty { font-size: 11.5px; }
     .stage-controls { left: 12px; bottom: 10px; gap: 6px; }
     .sc-btn { height: 30px; padding: 0 11px; }
     .sc-btn.sq { width: 30px; }
+    .play-note { top: 12px; left: 14px; right: 14px; }
+    .play-bar { left: 12px; right: 12px; bottom: 10px; gap: 6px; }
 
     .sidebar { border-radius: 0; box-shadow: none; border-top: 1px solid var(--line-2); }
     .side-scroll { padding: 16px 16px 14px; gap: 14px; -webkit-overflow-scrolling: touch; }
 
     .need-row { padding: 10px 12px; gap: 10px; }
-    .need-name { font-size: 13.5px; }
-    .upnext { padding: 12px 14px; border-radius: 14px; }
     .side-foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); gap: 10px; background: var(--paper); }
     .back-btn { width: 54px; height: 54px; }
     .back-btn svg { width: 20px; height: 20px; }
@@ -277,8 +281,9 @@
     .next-btn .ck { width: 30px; height: 30px; }
   }
   @media (max-width: 520px) {
+    .play-apart { flex: 1 0 100%; }
+    .play-apart input { flex: 1; }
     .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .cta-row { grid-template-columns: 1fr; }
   }
 </style>
 <script type="importmap">
@@ -321,8 +326,6 @@
       <button class="tb-ico" id="btn-sound" title="Toggle sound">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
       </button>
-      <a href="#" class="tb-pill" id="top-comic">Comic ↗</a>
-      <button class="tb-pill" id="btn-buy">Buy kit</button>
     </div>
   </header>
 
@@ -345,16 +348,22 @@
 
       <div class="stage-corner">
         <div class="big-num" id="big-num">1</div>
-        <div class="hw-box" id="hw-box">
-          <div id="hw-ico"></div>
-          <div class="hw-qty" id="hw-qty"></div>
-        </div>
       </div>
 
       <div class="check-flash" id="check-flash" aria-hidden="true">
         <div class="check-circle">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
+      </div>
+
+      <div class="play-note" id="play-note" role="status" hidden></div>
+      <div class="play-bar" id="play-bar" role="group" aria-label="Try the model" hidden>
+        <label class="play-apart">Take apart <input type="range" id="play-apart" min="0" max="100" value="0" /></label>
+        <button type="button" class="sc-btn" id="play-inside" aria-pressed="false">See inside</button>
+        <button type="button" class="sc-btn" id="play-hold">Hold to test</button>
+        <button type="button" class="sc-btn sq" id="play-reset" title="Put it back together" aria-label="Put it back together">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
       </div>
 
       <div class="stage-controls" id="stage-controls">
@@ -373,33 +382,28 @@
           <div class="intro-sub" id="intro-sub"></div>
 
           <div class="stats-grid">
-            <div class="stat-cell"><div class="stat-k">⏱ Time</div><div class="stat-v" id="stat-time"></div></div>
             <div class="stat-cell"><div class="stat-k">👤 Age</div><div class="stat-v" id="stat-age"></div></div>
             <div class="stat-cell"><div class="stat-k"><span class="stat-dots" id="stat-dots"></span> Level</div><div class="stat-v" id="stat-level"></div></div>
           </div>
 
           <div class="intro-ctas">
-            <button type="button" class="cta-buy" id="intro-buy-link">Buy tested kit</button>
+            <button type="button" class="cta-buy" id="intro-buy-link">Order kit</button>
             <div class="cta-row">
-              <a href="#" class="cta-sec" id="intro-comic">Read Comic ↗</a>
-              <a href="#" target="_blank" rel="noopener" class="cta-sec" id="intro-yt">Watch Video ↗</a>
+              <a href="#" class="cta-sec" id="intro-comic">Read comic ↗</a>
             </div>
           </div>
-          <p class="intro-note">100% open-source, client-side blueprint by Open Gadgets. Build with your own parts or order our QC-tested box.</p>
         </div>
 
         <div class="step-block" id="step-block">
-          <div class="side-eyebrow">
-            <span class="step-of" id="step-of"></span>
-            <span class="time-pill" id="time-pill"></span>
-          </div>
           <div class="side-head-block">
             <h1 class="side-title" id="side-title"></h1>
             <p class="side-desc" id="side-desc"></p>
+            <ol class="side-list" id="side-list"></ol>
+            <p class="side-desc" id="side-after"></p>
           </div>
           <div class="test-box" id="test-box">
             <div class="circuit-row">
-              <span>Live Circuit</span>
+              <span>Live circuit</span>
               <span class="circuit-pill" id="circuit-pill"><i></i><span id="circuit-txt">OPEN</span></span>
             </div>
             <button class="press-btn" id="btn-press">Hold to test</button>
@@ -407,16 +411,6 @@
           <div>
             <div class="sec-lbl">You need</div>
             <div class="need-table" id="need-table"></div>
-          </div>
-          <div class="upnext-wrap" id="upnext-wrap">
-            <div class="sec-lbl">Up next</div>
-            <div class="upnext" id="upnext" role="button" tabindex="0">
-              <div class="upnext-left">
-                <span class="upnext-num" id="upnext-num"></span>
-                <span class="upnext-title" id="upnext-title"></span>
-              </div>
-              <span style="color:var(--ink-2)">→</span>
-            </div>
           </div>
         </div>
       </div>
@@ -444,20 +438,8 @@
   </div>
 </div>
 
-<div class="backdrop" id="modal-buy">
-  <div class="modal" role="dialog" aria-modal="true" style="width:min(440px,100%);padding:0;border-radius:0;border:2px solid var(--ink);overflow:hidden;box-shadow:0 20px 50px #12121238">
-    <div class="modal-head" style="margin:0;padding:14px 18px;border-bottom:1.5px solid var(--ink);background:var(--paper)">
-      <h3 id="buy-title">Pre-Tested Kit</h3>
-      <button class="close-x" data-close="modal-buy" style="border-radius:0;border:1.5px solid var(--ink);width:30px;height:30px;font-size:18px;line-height:1">×</button>
-    </div>
-    <div id="buy-pack-wrap" style="display:none;background:#e3e0d9">
-      <img id="buy-pack-img" src="" alt="Bulb kit packaging" style="width:100%;height:auto;max-height:74vh;display:block;margin:0 auto;object-fit:contain" />
-    </div>
-  </div>
-</div>
-
 <script type="module">
-import { mountViewer } from './engine/viewer.js?v=11';
+import { mountViewer } from './engine/viewer.js?v=27';
 
 const params = new URLSearchParams(window.location.search);
 const slug = params.get('project') || 'burglar-alarm';

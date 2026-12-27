@@ -5,9 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>OpenGadgets — Our Open-Source Gadget Designs</title>
 <meta name="description" content="OpenGadgets publishes open-source STEM designs and build guides. Our long-term vision is to share open designs for toys and social innovations too." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="OpenGadgets" />
+<meta property="og:title" content="OpenGadgets: gadgets you can build" />
+<meta property="og:description" content="Open-source designs and free build guides for STEM projects, plus boxed Bulb kits." />
+<meta property="og:url" content="https://opengadgets.online/" />
+<meta property="og:image" content="https://opengadgets.online/og/bulb.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Burglar Alarm kit with its box, comic, wires, copper tape and alarm module" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Noto+Sans:wght@400;700&family=Noto+Sans+Display:wght@800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="brand-palette.css" />
 <script>
   if (['#kits', '#builds', '#how', '#contact'].includes(location.hash)) {
@@ -30,8 +40,8 @@
   .site-header { padding: 24px 0; }
   .wordmark {
     color: inherit;
-    font: 700 24px/1.1 "Noto Sans", system-ui, sans-serif;
-    letter-spacing: -0.04em;
+    font: var(--type-wordmark);
+    letter-spacing: -0.03em;
     text-decoration: none;
   }
   .intro { max-width: 760px; padding: clamp(24px, 6vw, 72px) 0 clamp(24px, 4vw, 44px); }
@@ -39,12 +49,8 @@
   h2 { margin: 0; font: var(--type-card); letter-spacing: var(--tracking-card); }
   p { margin: 12px 0 0; color: var(--ink-2); }
   .intro p { max-width: 55ch; }
-  .categories {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
   .category {
+    max-width: 560px;
     padding: clamp(18px, 2.75vw, 32px);
     border: 1px solid var(--sunk);
     border-radius: 20px;
@@ -65,25 +71,9 @@
     text-decoration: none;
   }
   .button:hover { background: var(--accent-soft); }
-  .vision-label {
-    font: var(--type-status);
-    letter-spacing: normal;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 16px;
-    color: var(--ink-2);
-  }
-  .vision-label::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
+  .next { font: var(--type-detail); letter-spacing: normal; }
   a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   @media (max-width: 800px) {
-    .categories { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .site-header { padding: 18px 0; }
   }
 </style>
@@ -98,23 +88,12 @@
         <h1>We design gadgets you can build</h1>
         <p>We publish open-source designs and build guides for our STEM projects so you can make or adapt them with your own parts.</p>
       </div>
-      <div class="categories">
-        <section class="category" aria-labelledby="stem-title">
-          <h2 id="stem-title">STEM Kits</h2>
-          <p>Bulb is our STEM Kits edition. Follow the free build guides with your own parts, or start with a boxed kit.</p>
-          <a class="button" href="bulb/">Explore STEM builds</a>
-        </section>
-        <section class="category" aria-labelledby="toys-title">
-          <h2 id="toys-title">Toys</h2>
-          <p>We’d love to design toys that anyone can build, adapt, and play with.</p>
-          <span class="vision-label">Part of our long-term vision</span>
-        </section>
-        <section class="category" aria-labelledby="social-title">
-          <h2 id="social-title">Social Innovations</h2>
-          <p>We want to create open designs that help solve everyday problems in homes and communities.</p>
-          <span class="vision-label">Part of our long-term vision</span>
-        </section>
-      </div>
+      <section class="category" aria-labelledby="stem-title">
+        <h2 id="stem-title">STEM Kits</h2>
+        <p>Bulb is our STEM Kits edition. Follow the free build guides with your own parts, or start with a boxed kit.</p>
+        <a class="button" href="bulb/">Explore STEM builds</a>
+      </section>
+      <p class="next">Toys and social innovations are next.</p>
     </main>
   </div>
 </body>

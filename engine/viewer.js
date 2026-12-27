@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { INK, TINT_NEW } from './parts.js';
+import { createPlay } from './play.js?v=6';
 
 /* ============================================================
    OST UNIVERSAL CLIENT-SIDE BYGGA-STYLE 3D VIEWER
@@ -16,15 +17,11 @@ export function mountViewer(project) {
   /* 1. Populate static metadata from project recipe */
   document.getElementById('prod-name').textContent = project.name;
   document.getElementById('prod-sub').textContent = project.subtitle;
-  document.getElementById('top-comic').href = project.comicUrl;
-  document.getElementById('top-comic').textContent = `${project.comicLabel} ↗`;
-  document.getElementById('btn-buy').textContent = `Buy Kit · ${project.price}`;
 
   // Intro screen
   document.getElementById('intro-cat').textContent = project.category;
   document.getElementById('intro-h1').textContent = project.name;
   document.getElementById('intro-sub').textContent = project.shortDesc;
-  document.getElementById('stat-time').textContent = project.time;
   document.getElementById('stat-age').textContent = project.age;
   document.getElementById('stat-level').textContent = project.level;
   document.getElementById('stat-dots').innerHTML = [1, 2, 3]
@@ -40,22 +37,9 @@ export function mountViewer(project) {
     `).join('');
   }
 
-  document.getElementById('intro-comic').textContent = `Read ${project.comicLabel} ↗`;
+  document.getElementById('intro-comic').textContent = `Read ${project.comicLabel.toLowerCase()} ↗`;
   document.getElementById('intro-comic').href = project.comicUrl;
-  document.getElementById('intro-yt').href = project.youtubeUrl;
-  document.getElementById('intro-buy-link').innerHTML = `<span>Buy tested kit · ${project.price}</span><span>→</span>`;
-
-  // Buy modal
-  document.getElementById('buy-title').textContent = `Pre-Tested Kit · ${project.price}`;
-  const buyList = document.getElementById('buy-list');
-  if (buyList) buyList.innerHTML = project.kitIncludes.map(li => `<li>${li}</li>`).join('');
-  const packWrap = document.getElementById('buy-pack-wrap');
-  if (packWrap && project.kitImage) {
-    packWrap.style.display = 'block';
-    document.getElementById('buy-pack-img').src = project.kitImage;
-    const packCap = document.getElementById('buy-pack-cap');
-    if (packCap) packCap.textContent = project.kitImageCaption || `${project.name} · Pilot Edition Packaging`;
-  }
+  document.getElementById('intro-buy-link').innerHTML = `<span>${project.kitSoon ? 'Kit coming soon · Notify me' : `Order kit · ${project.price}`}</span><span>→</span>`;
 
   /* 2. Setup Orthographic Three.js Stage with Subtle Bygga Shadows */
   const stageEl = document.getElementById('stage-canvas');
@@ -85,7 +69,7 @@ export function mountViewer(project) {
   controls.rotateSpeed = 0.85;
   controls.minZoom = 0.55;
   controls.maxZoom = 2.6;
-  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.maxPolarAngle = Math.PI; // turn all the way under, to see the bottom
   renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Exact Bygga soft radial floor shadow (zero PCF artifacts, 60fps on any device!)
@@ -199,6 +183,7 @@ export function mountViewer(project) {
         if (testActive) setTestActive(false);
       }
     }
+    if (play.active()) return; // the Overview's hands-on model does its own hover
     // Suppress hover raycast & tooltip while actively orbiting or panning
     if (e.buttons !== 0) {
       hoveredEntry = null;
@@ -234,6 +219,24 @@ export function mountViewer(project) {
   renderer.domElement.addEventListener('pointerleave', () => {
     hoveredEntry = null;
     hoverTip.classList.remove('show');
+  });
+
+  // Hands-on model on the Overview screen (projects without `play` skip it)
+  const play = createPlay({
+    setView: showView,
+    built, camera, controls, dom: renderer.domElement, stageEl, sfx,
+    setHover(h, e) {
+      hoveredEntry = h;
+      hoverTip.classList.toggle('show', !!h);
+      hoverTip.classList.toggle('no-letter', !!h);
+      if (!h) return;
+      hoverName.textContent = `${h.name} · ${h.hint}`;
+      const r = renderer.domElement.getBoundingClientRect();
+      const x = Math.min(e.clientX - r.left, r.width - hoverTip.offsetWidth - 20);
+      hoverTip.style.left = `${Math.max(0, x)}px`;
+      hoverTip.style.top = `${Math.max(24, e.clientY - r.top - (e.pointerType === 'touch' ? 44 : 0))}px`;
+    },
+    setAlarm: on => on ? startSound(project.beepFreq || 2350, project.beepType || 'square') : stopSound(),
   });
 
   controls.addEventListener('start', () => { camLerp = false; });
@@ -284,6 +287,16 @@ export function mountViewer(project) {
     setTimeout(() => { layer.innerHTML = ''; }, 3900);
   }
 
+  // Move the camera to a step's view (null = the current step's own view)
+  function showView(view) {
+    const v = view || STEPS[stepIdx];
+    targetCam.set(...v.cam);
+    targetLook.set(...v.target);
+    targetZoom = v.zoom;
+    if (play.active() && stageEl.clientWidth < 560) { targetZoom = v.phoneZoom ?? v.zoom * 0.84; targetLook.y -= 0.52 / targetZoom; } // clear the controls on phones
+    camLerp = true;
+  }
+
   function goStep(idx, { replay = false, withFlash = false, silent = false } = {}) {
     const prevIdx = stepIdx;
     const enteringFinal = (idx === STEPS.length - 1 && prevIdx === STEPS.length - 2 && withFlash);
@@ -306,34 +319,33 @@ export function mountViewer(project) {
 
     const s = STEPS[stepIdx];
     const isIntro = s.num === 'intro';
-    document.title = isIntro ? `${project.name}: step-by-step build | Bulb` : `${s.eyebrow}, ${project.name} | Bulb`;
+    document.title = isIntro ? `${project.name}: free build guide | Bulb` : `${s.eyebrow}, ${project.name} | Bulb`;
 
     document.getElementById('intro-block').classList.toggle('show', isIntro);
     document.getElementById('step-block').classList.toggle('hidden', isIntro);
     document.getElementById('stage-controls').style.display = isIntro ? 'none' : 'flex';
+    play.setActive(isIntro);
+    if (!isIntro) hoverTip.classList.remove('no-letter');
 
     const numEl = document.getElementById('big-num');
     numEl.style.display = isIntro ? 'none' : '';
     numEl.textContent = s.num === '0' ? 'Parts' : s.num;
     numEl.classList.toggle('is-parts', s.num === '0');
 
-    const hwBox = document.getElementById('hw-box');
-    if (s.hw) {
-      hwBox.classList.remove('hidden');
-      document.getElementById('hw-ico').innerHTML = s.hw.ico;
-      document.getElementById('hw-qty').textContent = s.hw.qty;
-    } else hwBox.classList.add('hidden');
-
-    document.getElementById('step-of').textContent = s.eyebrow;
-    document.getElementById('time-pill').textContent = `⏱ ${s.time}`;
     document.getElementById('side-title').textContent = s.title;
-    document.getElementById('side-desc').textContent = s.desc;
+    document.getElementById('side-desc').textContent = s.desc || '';
+    document.getElementById('side-list').innerHTML = (s.list || []).map(line => `<li>${line}</li>`).join('');
+    document.getElementById('side-after').textContent = s.after || '';
 
     const testBox = document.getElementById('test-box');
     testBox.classList.toggle('show', stepIdx === STEPS.length - 1);
     if (project.testButtonLabel) document.getElementById('btn-press').textContent = project.testButtonLabel;
 
-    document.getElementById('need-table').innerHTML = (s.need || []).map(n => `
+    // The Parts page is a checklist; each step only needs a quick reminder
+    const needTable = document.getElementById('need-table');
+    const isParts = s.num === '0';
+    needTable.classList.toggle('compact', !isParts);
+    needTable.innerHTML = (s.need || []).map(n => isParts ? `
       <div class="need-row">
         <div class="need-ico">${n.ico}</div>
         <div class="need-info">
@@ -342,15 +354,7 @@ export function mountViewer(project) {
         </div>
         <div class="need-qty">${n.qty}</div>
       </div>
-    `).join('');
-
-    const upWrap = document.getElementById('upnext-wrap');
-    if (!isIntro && stepIdx < STEPS.length - 1) {
-      const nx = STEPS[stepIdx + 1];
-      upWrap.classList.remove('hidden');
-      document.getElementById('upnext-num').textContent = nx.num;
-      document.getElementById('upnext-title').textContent = nx.title;
-    } else upWrap.classList.add('hidden');
+    ` : `<span class="need-chip">${n.ico}<span>${n.name}</span><b>${n.qty}</b></span>`).join('');
 
     const backBtn = document.getElementById('btn-back');
     backBtn.style.display = isIntro ? 'none' : 'grid';
@@ -367,7 +371,7 @@ export function mountViewer(project) {
       isIntro ? 'Start building' :
       s.num === '0' ? 'Got all parts, start Step 1' :
       isFinishUp ? 'Done, finish up' :
-      isLast ? `Buy tested kit · ${project.price}` : 'Done, next step';
+      isLast ? (project.kitSoon ? 'Kit coming soon · Notify me' : `Order kit · ${project.price}`) : 'Done, next step';
 
     // Top Stepper
     document.getElementById('nav-parts').classList.toggle('active', s.tab === 'parts');
@@ -380,15 +384,12 @@ export function mountViewer(project) {
     document.getElementById('loupe-art').innerHTML = s.loupe ? s.loupe.art : '';
 
     if (!replay) {
-      targetCam.set(...s.cam);
-      targetLook.set(...s.target);
-      targetZoom = s.zoom;
-      camLerp = true;
+      showView(s);
     }
   }
 
   const titleName = project.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-  const waOrderUrl = `https://wa.me/918248649294?text=${encodeURIComponent(`Hi! I'd like to order the Bulb ${titleName} kit (${project.price}). Please share payment & delivery details.`)}`;
+  const waOrderUrl = `https://wa.me/918248649294?text=${encodeURIComponent(project.kitSoon ? `Hi! Please notify me when the Bulb ${titleName} kit launches.` : `Hi! I'd like to order the Bulb ${titleName} kit (${project.price}). Please share payment & delivery details.`)}`;
   const openWhatsAppOrder = () => window.open(waOrderUrl, '_blank', 'noopener');
 
   /* 6. Bind Controls */
@@ -397,7 +398,6 @@ export function mountViewer(project) {
     if (stepIdx < STEPS.length - 1) goStep(stepIdx + 1, { withFlash: true });
     else openWhatsAppOrder();
   });
-  document.getElementById('upnext').addEventListener('click', () => goStep(stepIdx + 1, { withFlash: true }));
   document.getElementById('nav-parts').addEventListener('click', () => goStep(1));
   document.getElementById('nav-build').addEventListener('click', () => goStep(stepIdx < 2 || stepIdx === STEPS.length - 1 ? 2 : stepIdx));
   document.getElementById('nav-test').addEventListener('click', () => goStep(STEPS.length - 1));
@@ -477,7 +477,6 @@ export function mountViewer(project) {
     closeModal('modal-steps');
     goStep(Number(c.dataset.go));
   });
-  document.getElementById('btn-buy').addEventListener('click', openWhatsAppOrder);
   document.getElementById('intro-buy-link').addEventListener('click', openWhatsAppOrder);
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('click', (e) => { if (e.target === b) b.classList.remove('open'); }));
@@ -520,6 +519,7 @@ export function mountViewer(project) {
     testAmount += ((testActive ? 1 : 0) - testAmount) * Math.min(1, dt * 16);
 
     s.apply(animT, { xrayMode, testAmount, elapsed });
+    const playAlarm = play.frame(dt, elapsed);
 
     // Apply Bygga's exact hover tint (uTintAmt = 0.75 + bold INK edge!) right before rendering
     const savedState = [];
@@ -552,7 +552,7 @@ export function mountViewer(project) {
       if (zVal != null) targetZoom = zVal;
       camLerp = true;
     };
-    if (built.onFrame) built.onFrame({ stepIdx, isLast: stepIdx === STEPS.length - 1, testAmount, elapsed, setFocus });
+    if (built.onFrame) built.onFrame({ stepIdx, isLast: stepIdx === STEPS.length - 1, testAmount, elapsed, setFocus, playAlarm });
 
     if (camLerp) {
       camera.position.lerp(targetCam, Math.min(1, dt * 4.5));
@@ -580,7 +580,7 @@ export function mountViewer(project) {
       const r = 96 * scale;
       const pad = isCompact ? 12 : 26;
       const lx = w - r - pad;
-      const ly = r + pad;
+      const ly = s.loupe.low ? h - r - pad : r + pad; // low keeps the top clear, e.g. for a face
       elLoupeGroup.setAttribute('transform', `translate(${lx} ${ly}) scale(${scale})`);
 
       tmpV.set(...s.loupe.anchor).applyMatrix4(built.root.matrixWorld).project(camera);
