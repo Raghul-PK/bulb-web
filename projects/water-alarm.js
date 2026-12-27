@@ -202,7 +202,7 @@ export default {
         start: { press: 0, rim: 0, depth: 0.24, cover: 0, battery: 0, buzzer: 0, board: 0 },
         shells: [saddle.jaw1Group, saddle.jaw2Group],
         keepSolid: [saddle.rimScrewGroup, saddle.elevAssembly],
-        insideView: { cam: [9.6, 3.9, 3.5], target: [0.6, 1.52, 0], zoom: 2.1, phoneZoom: 1.75 },
+        insideView: { cam: [9.6, 3.9, 3.5], target: [0.6, 1.52, 0], zoom: 2.1, phoneZoom: 1.3 },
         leave() {
           [bucket.group, saddle.sensorWiresGroup, saddle.innerWiresGroup, saddle.probeTipsGroup, saddle.acrylicCover].forEach(g => fadeGroup(g, 1));
           tagsGroup.visible = false;
@@ -298,7 +298,7 @@ export default {
         {
           num: 'intro', eyebrow: 'Overview', title: 'Water Alarm', desc: 'Telescoping 2-Jaw Water Overflow Alarm with M8 Probe Elevator.',
           loupe: null, tab: 'intro',
-          cam: [7.6, 5.4, 7.8], target: [-0.05, 1.05, 0], zoom: 1.04, need: [],
+          cam: [7.6, 5.4, 7.8], target: [-0.05, 1.05, 0], zoom: 1.04, phoneZoom: 0.95, need: [],
           apply: () => {
             bucket.group.visible = true; bucket.setLevel(0.45);
             resetSaddleFull(RIM_POS, 0.24, 0.24);

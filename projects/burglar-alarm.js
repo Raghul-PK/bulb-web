@@ -301,7 +301,7 @@ export default {
         holdLabel: 'Hold to press pad',
         start: { press: 0, power: 1, door: 0, battery: 0, buzzer: 0 },
         shells: [mono.bodyGroup, mono.lidGroup],
-        insideView: { cam: [4.2, 8.6, 6.35], target: [2.55, 0.35, 0.05], zoom: 1.32, phoneZoom: 1.47 },
+        insideView: { cam: [4.2, 8.6, 6.35], target: [2.55, 0.35, 0.05], zoom: 1.32, phoneZoom: 1.2 },
         leave() {
           softParts.forEach(g => fadeGroup(g, 1));
           tagsGroup.visible = false;
@@ -380,7 +380,7 @@ export default {
         {
           num: 'intro', eyebrow: 'Overview', title: 'Burglar Alarm', desc: 'Completed Monoblock + Clear Acrylic Burglar Alarm.',
           loupe: null, tab: 'intro',
-          cam: [8.0, 5.8, 8.2], target: [0.65, 0.35, 0], zoom: 1.0, need: [],
+          cam: [8.0, 5.8, 8.2], target: [0.65, 0.35, 0], zoom: 1.0, phoneZoom: 0.86, need: [],
           apply: () => {
             baseBoard.visible = true; baseBoard.position.y = H / 2; stylePart(baseBoard, { ink: true, tint: 0 });
             wiresGroup.visible = true; setThread(1); wiresGroup.position.y = H;

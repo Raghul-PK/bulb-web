@@ -293,7 +293,12 @@ export function mountViewer(project) {
     targetCam.set(...v.cam);
     targetLook.set(...v.target);
     targetZoom = v.zoom;
-    if (play.active() && stageEl.clientWidth < 560) { targetZoom = v.phoneZoom ?? v.zoom * 0.84; targetLook.y -= 0.52 / targetZoom; } // clear the controls on phones
+    if (play.active() && stageEl.clientWidth < 560) { // centre the model between the hint and the controls
+      const w = stageEl.clientWidth, h = stageEl.clientHeight;
+      const top = document.getElementById('play-note').offsetHeight + 12, bottom = document.getElementById('play-bar').offsetHeight + 10;
+      targetZoom = (v.phoneZoom ?? v.zoom * 0.84) * Math.min(1, w / h / 1.12);
+      targetLook.y -= (bottom - top) / 2 / h * FRUSTUM / targetZoom;
+    }
     camLerp = true;
   }
 
@@ -321,6 +326,7 @@ export function mountViewer(project) {
     const isIntro = s.num === 'intro';
     document.title = isIntro ? `${project.name}: free build guide | Bulb` : `${s.eyebrow}, ${project.name} | Bulb`;
 
+    document.querySelector('.workspace').classList.toggle('overview', isIntro);
     document.getElementById('intro-block').classList.toggle('show', isIntro);
     document.getElementById('step-block').classList.toggle('hidden', isIntro);
     document.getElementById('stage-controls').style.display = isIntro ? 'none' : 'flex';
@@ -481,7 +487,7 @@ export function mountViewer(project) {
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('click', (e) => { if (e.target === b) b.classList.remove('open'); }));
 
-  window.addEventListener('resize', () => {
+  new ResizeObserver(() => { // the stage also changes height between the overview and the steps
     const w = stageEl.clientWidth, h = stageEl.clientHeight;
     if (!w || !h) return;
     const aspect = w / h;
@@ -491,7 +497,8 @@ export function mountViewer(project) {
     camera.bottom = -FRUSTUM / 2;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-  });
+    renderer.render(scene, camera);
+  }).observe(stageEl);
 
   /* 7. Render Loop + Delayed Loupe Projection */
   const clock = new THREE.Clock();
@@ -502,6 +509,7 @@ export function mountViewer(project) {
   const stageSvg = document.getElementById('stage-svg');
 
   goStep(0, { silent: true });
+  camera.position.copy(targetCam); controls.target.copy(targetLook); camera.zoom = targetZoom; camera.updateProjectionMatrix(); // open already framed
 
   function animate() {
     requestAnimationFrame(animate);
